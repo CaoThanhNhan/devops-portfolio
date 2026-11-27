@@ -8,6 +8,9 @@
 <meta property="og:title" content="Cao Thanh Nhan · DevOps Engineer">
 <meta property="og:description" content="On-premises operations, monitoring, and eight projects that are each started and checked by CI on every push.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/03-monitoring-stack/docs/dashboard.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Cao Thanh Nhan","jobTitle":"DevOps Engineer","address":{"@type":"PostalAddress","addressLocality":"Ho Chi Minh City","addressCountry":"VN"},"url":"https://caothanhnhan.github.io/devops-portfolio/","sameAs":["https://github.com/CaoThanhNhan"]}</script>
 <meta property="og:url" content="https://caothanhnhan.github.io/devops-portfolio/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d3b53'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
 <style>
@@ -78,6 +81,14 @@
   th { width: 150px; font-weight: 600; }
   td small { color: var(--muted); font-size: 14px; }
 
+  .tag { font: 12px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 1px 7px; white-space: nowrap; }
+  .facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 4px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+  .facts b { color: var(--text); font-weight: 600; }
+  table.nums th { width: 96px; font: 600 16px var(--mono); white-space: nowrap; }
+  pre { font: 14px/1.5 var(--mono); background: var(--chip); border-radius: 4px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; }
+  .notes { list-style: none; padding: 0; margin: 0; }
+  .notes li { padding: 12px 0; border-bottom: 1px solid var(--line); max-width: 68ch; }
+  .notes b { display: block; }
   .when { font: 13px var(--mono); color: var(--muted); white-space: nowrap; }
   footer { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 
@@ -86,7 +97,7 @@
     .proj dl { grid-template-columns: 1fr; gap: 2px; } .proj dt { margin-top: 8px; }
     th { width: 110px; }
   }
-  @media print { .top, .switch { display: none; } body { background: #fff; } }
+  @media print { .top, .switch, figure { display: none; } body { background: #fff; color: #000; font-size: 11pt; } .page { max-width: none; padding: 0; } a { color: #000; } .proj, .notes li, tr { break-inside: avoid; } pre { border: 1px solid #ccc; } }
 </style>
 </head>
 <body>
@@ -96,6 +107,8 @@
   <nav>
     <a href="#work" data-i18n="nav_work">Work</a>
     <a href="#projects" data-i18n="nav_projects">Projects</a>
+    <a href="#numbers" data-i18n="nav_nums">Numbers</a>
+    <a href="#broke" data-i18n="nav_broke">What broke</a>
     <a href="#gaps" data-i18n="nav_gaps">Not done yet</a>
     <a href="#skills" data-i18n="nav_skills">Skills</a>
     <a href="#contact" data-i18n="nav_contact">Contact</a>
@@ -113,6 +126,12 @@
     <p data-i18n="intro1">I look after on-premises platforms: about 200 virtual machines for one city and about 480 for another, a mix of Ubuntu and Windows Server. The work is the daily health checklist, Prometheus and Grafana, backups before every change, and scheduled patch and upgrade rounds.</p>
     <p data-i18n="intro2">Before that I was a database developer at DXC Technology, tuning SQL Server queries and migrating data with T-SQL and SSIS. Checking a result twice before calling it done comes from there.</p>
     <p data-i18n="intro3">The platforms I work on are private, so I cannot show them. The eight projects on this page rebuild the same patterns in the open, and each one is started and checked by a workflow on every push.</p>
+    <div class="facts">
+      <span data-i18n="f1"><b>Looking for</b> a DevOps, SRE or platform role</span>
+      <span data-i18n="f2"><b>Where</b> Ho Chi Minh City, or remote</span>
+      <span data-i18n="f3"><b>At work</b> Linux, Windows Server, Docker Swarm, Prometheus</span>
+      <span data-i18n="f4"><b>Here</b> 8 projects, each with a workflow that runs it</span>
+    </div>
     <p class="reach">
       <a href="mailto:caothanhnhan.1107@gmail.com">caothanhnhan.1107@gmail.com</a>
       <a href="https://github.com/CaoThanhNhan" target="_blank" rel="noopener">github.com/CaoThanhNhan</a>
@@ -136,9 +155,15 @@
   <section id="projects">
     <h2 data-i18n="proj_h">Projects</h2>
     <p class="sub" data-i18n="proj_p">Each badge is live. It shows the last run of a workflow that builds the project and starts it on a GitHub runner, then checks the behaviour the README describes. Under each project I also list what that workflow does not prove.</p>
+    <p class="sub" data-i18n="run_p">Nothing here needs an account or a secret to try. Each README has a "Run it" section, and the workflow file is the same steps written down. For example, the Swarm stack on any Linux host with Docker:</p>
+<pre>git clone https://github.com/CaoThanhNhan/devops-portfolio
+cd devops-portfolio/05-swarm-stack-deploy
+cp .env.swarm.example .env.swarm     # then change the passwords
+./deploy.sh deploy
+curl -s localhost:8080/api/health</pre>
 
     <article class="proj">
-      <header><span class="n">01</span><h3 data-i18n="p1h">CI/CD pipeline to Kubernetes</h3>
+      <header><span class="n">01</span><h3 data-i18n="p1h">CI/CD pipeline to Kubernetes</h3><span class="tag" data-i18n="tag_own">Personal project</span>
         <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml" target="_blank" rel="noopener"><img alt="CI status, project 01" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml/badge.svg"></a></header>
       <p data-i18n="p1p">A small Flask and PostgreSQL service, and the delivery path around it: image, tests, release, rollback.</p>
       <dl>
@@ -156,7 +181,7 @@
     </article>
 
     <article class="proj">
-      <header><span class="n">02</span><h3 data-i18n="p2h">AWS infrastructure with Terraform</h3>
+      <header><span class="n">02</span><h3 data-i18n="p2h">AWS infrastructure with Terraform</h3><span class="tag" data-i18n="tag_never">Never applied</span>
         <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml" target="_blank" rel="noopener"><img alt="CI status, project 02" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml/badge.svg"></a></header>
       <p data-i18n="p2p">A VPC, one application server and a private RDS PostgreSQL, with the database password generated and held by AWS.</p>
       <dl>
@@ -170,7 +195,7 @@
     </article>
 
     <article class="proj">
-      <header><span class="n">03</span><h3 data-i18n="p3h">Monitoring and alerting stack</h3>
+      <header><span class="n">03</span><h3 data-i18n="p3h">Monitoring and alerting stack</h3><span class="tag" data-i18n="tag_own">Personal project</span>
         <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml" target="_blank" rel="noopener"><img alt="CI status, project 03" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml/badge.svg"></a></header>
       <p data-i18n="p3p">Prometheus, Alertmanager and Grafana around the service from project 01, with 8 alert rules and a runbook for each kind of alert.</p>
       <dl>
@@ -189,7 +214,7 @@
     </article>
 
     <article class="proj">
-      <header><span class="n">04</span><h3 data-i18n="p4h">Linux and database operations toolkit</h3>
+      <header><span class="n">04</span><h3 data-i18n="p4h">Linux and database operations toolkit</h3><span class="tag" data-i18n="tag_own">Personal project</span>
         <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml" target="_blank" rel="noopener"><img alt="CI status, project 04" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml/badge.svg"></a></header>
       <p data-i18n="p4p">Bash scripts for PostgreSQL backup, a restore test that proves the backup works, host health checks and log cleanup.</p>
       <dl>
@@ -207,7 +232,7 @@
     </article>
 
     <article class="proj">
-      <header><span class="n">05</span><h3 data-i18n="p5h">Docker Swarm stack with one-command deploy</h3>
+      <header><span class="n">05</span><h3 data-i18n="p5h">Docker Swarm stack with one-command deploy</h3><span class="tag" data-i18n="tag_work">Pattern from work</span>
         <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener"><img alt="CI status, project 05" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml/badge.svg"></a></header>
       <p data-i18n="p5p">A web app, PostgreSQL and pgAdmin as one stack, with a script for deploy, update, rollback and deploying without internet access. My team runs Swarm, so this is the pattern closest to my daily work.</p>
       <dl>
@@ -226,7 +251,7 @@
     </article>
 
     <article class="proj">
-      <header><span class="n">06</span><h3 data-i18n="p6h">Fleet monitoring for Linux and Windows</h3>
+      <header><span class="n">06</span><h3 data-i18n="p6h">Fleet monitoring for Linux and Windows</h3><span class="tag" data-i18n="tag_work">Pattern from work</span>
         <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml" target="_blank" rel="noopener"><img alt="CI status, project 06" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml/badge.svg"></a></header>
       <p data-i18n="p6p">Monitoring for a fleet of hosts rather than one application: who is down, which disks are filling, whose clock is wrong. A generic rebuild of what I set up at work.</p>
       <dl>
@@ -245,7 +270,7 @@
     </article>
 
     <article class="proj">
-      <header><span class="n">07</span><h3 data-i18n="p7h">Jenkins pipeline as code</h3>
+      <header><span class="n">07</span><h3 data-i18n="p7h">Jenkins pipeline as code</h3><span class="tag" data-i18n="tag_lab">Lab</span>
         <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml" target="_blank" rel="noopener"><img alt="CI status, project 07" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml/badge.svg"></a></header>
       <p data-i18n="p7p">A Jenkins server rebuilt from files: plugins, user, credential and the pipeline job. A lab, because I do not use Jenkins at work.</p>
       <dl>
@@ -263,7 +288,7 @@
     </article>
 
     <article class="proj">
-      <header><span class="n">08</span><h3 data-i18n="p8h">Single sign-on with Keycloak</h3>
+      <header><span class="n">08</span><h3 data-i18n="p8h">Single sign-on with Keycloak</h3><span class="tag" data-i18n="tag_lab">Lab</span>
         <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml" target="_blank" rel="noopener"><img alt="CI status, project 08" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml/badge.svg"></a></header>
       <p data-i18n="p8p">Keycloak signs users in to Grafana over OpenID Connect and decides whether they are Admin, Editor or Viewer. Also a lab.</p>
       <dl>
@@ -279,6 +304,31 @@
       <div class="stack">Keycloak · OpenID Connect · Grafana · PostgreSQL</div>
       <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/08-keycloak-sso" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
     </article>
+  </section>
+
+  <section id="numbers">
+    <h2 data-i18n="nums_h">Numbers, and where each one comes from</h2>
+    <p class="sub" data-i18n="nums_p">Every figure below was printed by a workflow step, not estimated. Each is from one run on a GitHub-hosted runner with a single node, so read them as "this is what happened", not as a benchmark.</p>
+    <table class="nums">
+      <tr><th>88 s</th><td><span data-i18n="n1">From stopping the service until <code>ServiceDown</code> fires. The rule waits one minute on purpose, and the scrape interval is 15 s. The alert clears 30 s after a restart.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml" target="_blank" rel="noopener" data-i18n="wf03">Workflow of project 03</a></small></td></tr>
+      <tr><th>0</th><td><span data-i18n="n2">Failed requests during a rolling update of two replicas, probing once every 0.5 s. One failure fails the job.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></td></tr>
+      <tr><th>30 s</th><td><span data-i18n="n3">From a failing health check until Swarm has rolled the service back by itself. Health interval 5 s, 2 retries.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></td></tr>
+      <tr><th>~70 s</th><td><span data-i18n="n4">A manual rollback of the same service until it converged. Slower than the automatic one, because the rollback stops a task before starting its replacement.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></td></tr>
+      <tr><th>34 s</th><td><span data-i18n="n5">The deploy script noticing that a new image cannot serve, reporting failure and putting the previous image back.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml" target="_blank" rel="noopener" data-i18n="wf07">Workflow of project 07</a></small></td></tr>
+      <tr><th>223 MB</th><td><span data-i18n="n6">Image of the small Flask service. Large for what it does. I have not tried a slimmer base image yet.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml" target="_blank" rel="noopener" data-i18n="wf01">Workflow of project 01</a></small></td></tr>
+      <tr><th>344 MB</th><td><span data-i18n="n7">The archive that carries the whole stack to a host without internet: the app, PostgreSQL and pgAdmin.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></td></tr>
+    </table>
+  </section>
+
+  <section id="broke">
+    <h2 data-i18n="broke_h">What broke along the way</h2>
+    <p class="sub" data-i18n="broke_p">The checks earned their place by failing first. The full notes are in <a href="https://github.com/CaoThanhNhan/devops-portfolio/blob/main/NOTES.md" target="_blank" rel="noopener">NOTES.md</a>.</p>
+    <ul class="notes">
+      <li><b data-i18n="b1b">A backup that reported success and could not be restored</b><span data-i18n="b1s">The runner's <code>pg_dump</code> was a newer major version than the PostgreSQL 16 server, and wrote a setting the server rejects. Only the restore test showed it. The scripts now run with client tools of the server's version.</span></li>
+      <li><b data-i18n="b2b">An error panel that said "No data" when there were no errors</b><span data-i18n="b2s">I saw it in the first screenshot CI took, not in the dashboard JSON. On an error panel, "No data" reads like broken monitoring. The query now falls back to zero.</span></li>
+      <li><b data-i18n="b3b">Shell scripts that worked and still failed review</b><span data-i18n="b3s">The first run of shellcheck found an unused loop variable in the deploy script and a sourced file it could not follow. Both are fixed, and shellcheck is a step in each project's workflow.</span></li>
+      <li><b data-i18n="b4b">A page deployment with nothing to deploy</b><span data-i18n="b4s">The first publish of this page failed because the upload and deploy actions were on versions that do not agree on the artifact format. Bumping the upload action fixed it.</span></li>
+    </ul>
   </section>
 
   <section id="gaps">
@@ -330,6 +380,33 @@
 <script>
 const VI = {
   nav_work: "Công việc", nav_projects: "Dự án", nav_gaps: "Chưa làm được", nav_skills: "Kỹ năng", nav_contact: "Liên hệ",
+  nav_nums: "Số liệu", nav_broke: "Lỗi đã gặp",
+  f1: "<b>Đang tìm</b> vị trí DevOps, SRE hoặc platform",
+  f2: "<b>Nơi làm việc</b> TP. Hồ Chí Minh hoặc từ xa",
+  f3: "<b>Ở công việc</b> Linux, Windows Server, Docker Swarm, Prometheus",
+  f4: "<b>Ở đây</b> 8 dự án, mỗi dự án có workflow chạy thật",
+  tag_own: "Dự án cá nhân", tag_never: "Chưa từng apply", tag_work: "Mẫu từ công việc", tag_lab: "Bài thực hành",
+  run_p: "Không dự án nào cần tài khoản hay secret để chạy thử. Mỗi README có mục \"Run it\", và file workflow chính là các bước đó được viết ra. Ví dụ, stack Swarm trên một máy Linux bất kỳ có Docker:",
+  nums_h: "Số liệu, và nguồn của từng con số",
+  nums_p: "Mọi con số dưới đây do một bước trong workflow in ra, không phải ước lượng. Mỗi số lấy từ một lần chạy trên máy chạy CI của GitHub với một node, nên hãy đọc là \"điều đã xảy ra\", không phải kết quả benchmark.",
+  n1: "Từ lúc dừng dịch vụ đến khi <code>ServiceDown</code> nổ. Luật cố ý chờ một phút, và chu kỳ scrape là 15 giây. Cảnh báo tắt 30 giây sau khi khởi động lại.",
+  n2: "Số request lỗi trong lúc rolling update hai replica, gọi thử mỗi 0,5 giây. Một request lỗi là job thất bại.",
+  n3: "Từ lúc health check lỗi đến khi Swarm tự rollback xong. Chu kỳ health check 5 giây, thử lại 2 lần.",
+  n4: "Rollback thủ công cùng dịch vụ đó cho đến khi ổn định. Chậm hơn lần tự động, vì rollback dừng một task trước rồi mới khởi động task thay thế.",
+  n5: "Script triển khai phát hiện image mới không phục vụ được, báo lỗi và đưa image trước trở lại.",
+  n6: "Image của dịch vụ Flask nhỏ. Lớn so với việc nó làm. Tôi chưa thử base image gọn hơn.",
+  n7: "File mang cả stack sang máy không có internet: ứng dụng, PostgreSQL và pgAdmin.",
+  wf01: "Workflow của dự án 01", wf03: "Workflow của dự án 03", wf05: "Workflow của dự án 05", wf07: "Workflow của dự án 07",
+  broke_h: "Những lỗi đã gặp trên đường làm",
+  broke_p: "Các bước kiểm tra có giá trị vì chúng đã thất bại trước. Ghi chú đầy đủ nằm trong <a href=\"https://github.com/CaoThanhNhan/devops-portfolio/blob/main/NOTES.md\" target=\"_blank\" rel=\"noopener\">NOTES.md</a>.",
+  b1b: "Bản sao lưu báo thành công nhưng không khôi phục được",
+  b1s: "<code>pg_dump</code> trên máy chạy CI thuộc phiên bản chính mới hơn máy chủ PostgreSQL 16 và ghi một thiết lập mà máy chủ từ chối. Chỉ bài kiểm thử khôi phục mới lộ ra. Giờ các script chạy bằng công cụ client cùng phiên bản với máy chủ.",
+  b2b: "Ô tỷ lệ lỗi hiện \"No data\" khi không có lỗi nào",
+  b2s: "Tôi thấy nó trong ảnh chụp đầu tiên của CI, không phải trong file JSON của dashboard. Trên một ô báo lỗi, \"No data\" trông như giám sát bị hỏng. Truy vấn giờ trả về 0 khi không có lỗi.",
+  b3b: "Script shell chạy được nhưng vẫn không qua kiểm tra",
+  b3s: "Lần chạy shellcheck đầu tiên tìm ra một biến vòng lặp không dùng trong script triển khai và một file được source mà nó không lần theo được. Cả hai đã được sửa, và shellcheck là một bước trong workflow của từng dự án.",
+  b4b: "Một lần xuất bản trang mà không có gì để xuất bản",
+  b4s: "Lần xuất bản đầu tiên của trang này thất bại vì action tải lên và action triển khai ở hai phiên bản không thống nhất định dạng artifact. Nâng phiên bản action tải lên là hết.",
   role: "Kỹ sư DevOps · TP. Hồ Chí Minh",
   intro1: "Tôi vận hành các nền tảng chạy tại chỗ: khoảng 200 máy ảo cho một thành phố và khoảng 480 máy ảo cho một thành phố khác, gồm cả Ubuntu và Windows Server. Công việc là checklist kiểm tra hằng ngày, Prometheus và Grafana, sao lưu trước mỗi lần thay đổi, và các đợt vá lỗi, nâng cấp theo lịch.",
   intro2: "Trước đó tôi là lập trình viên database tại DXC Technology, tối ưu truy vấn SQL Server và di trú dữ liệu bằng T-SQL và SSIS. Thói quen kiểm tra kết quả hai lần trước khi báo xong đến từ đó.",

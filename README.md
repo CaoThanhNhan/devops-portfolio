@@ -25,6 +25,24 @@ Each project has a workflow in [`.github/workflows`](.github/workflows) that run
 
 Every project README ends with two sections, "What CI checks on every push" and "Not verified". The second one is the list of things I have not proven yet. Project 02 has the longest one.
 
+## Measured
+
+Figures printed by workflow steps. Each is from one run on a GitHub-hosted runner with a single node, so they describe what happened in that run and are not benchmarks.
+
+| Value | What | Project |
+|---|---|---|
+| 88 s | Stopping the service until `ServiceDown` fires (`for: 1m`, 15 s scrape). Clears 30 s after a restart | [03](03-monitoring-stack#measured) |
+| 0 | Failed requests during a rolling update of two replicas, one probe every 0.5 s | [05](05-swarm-stack-deploy#measured) |
+| 30 s | Failing health check until Swarm finished rolling back by itself | [05](05-swarm-stack-deploy#measured) |
+| about 70 s | Manual, stop-first rollback of the same service | [05](05-swarm-stack-deploy#measured) |
+| 34 s | Deploy script detecting a bad image and restoring the previous one | [07](07-jenkins-pipeline-as-code) |
+| 223 MB | Application image. Large for what it does | [01](01-cicd-k8s-webapp#measured) |
+| 344 MB | Offline archive of the whole Swarm stack | [05](05-swarm-stack-deploy#measured) |
+
+## What broke
+
+[`NOTES.md`](NOTES.md) is the list of things that failed while I built this, what the cause was and what changed. The checks in the workflows mostly exist because of that list.
+
 ## Layout
 
 All eight projects share this repository so they can be read in one place. GitHub only runs workflows from the repository root, so the workflow files inside project folders (for example `01-cicd-k8s-webapp/.github/workflows/ci.yml`) are kept as the pipeline each project would have in its own repository. They do not run here.
