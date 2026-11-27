@@ -32,7 +32,7 @@ jobs:
           sys.exit(f"broken anchors: {missing}" if missing else 0)
           PY
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: website
       - id: deployment
