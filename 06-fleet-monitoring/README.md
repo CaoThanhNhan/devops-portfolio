@@ -8,6 +8,10 @@ This is a generic rebuild of the kind of monitoring I work with on on-premises p
 
 Project 03 answers "is my service healthy?". This project answers "is my fleet healthy?".
 
+![Fleet summary dashboard](docs/dashboard.png)
+
+*Taken by the CI job with headless Chrome, about two minutes after the stack started on a GitHub runner. It shows two hosts because the job adds a second target file while Prometheus is running. The Windows panels are empty because CI has no Windows host.*
+
 ## How a host gets into monitoring
 
 ```mermaid
@@ -64,14 +68,20 @@ There is no Alertmanager here, so firing alerts show in the Prometheus UI and on
 ## What CI checks on every push
 
 1. `promtool check config` accepts the configuration and all 9 alert rules (Prometheus 3.1).
-2. `shellcheck` passes on the Linux installer, and the PowerShell parser reports no errors in the Windows installer.
-3. The stack starts, and the host declared in `targets/linux-zone-a.yml` reports `up == 1` with the labels `zone="a"`, `role="demo"` and `host="node-exporter"`. That last label proves the relabelling that strips the port.
-4. A new target file for zone `b` is written while Prometheus is running. The host appears within the refresh interval with no restart or reload.
-5. Grafana is healthy and has provisioned the fleet dashboard.
+2. `promtool test rules` runs [`prometheus/alerts_test.yml`](prometheus/alerts_test.yml), which feeds made-up series to the rules and checks which alerts come out:
+   - one host of four down: `HostDown` after 3 minutes, and no zone alert at 25%
+   - half of a zone down at once: one `ManyHostsDownInZone` for that zone, nothing for the other zone
+   - a clock 100 seconds ahead: `LinuxClockDrift` after 5 minutes, while a clock in step stays quiet
+   - an ext4 mount that turns read-only fires, a read-only tmpfs does not
+   - a Windows drive at 90% for 15 minutes fires with the right drive letter
+3. `shellcheck` passes on the Linux installer, and the PowerShell parser reports no errors in the Windows installer.
+4. The stack starts, and the host declared in `targets/linux-zone-a.yml` reports `up == 1` with the labels `zone="a"`, `role="demo"` and `host="node-exporter"`. That last label proves the relabelling that strips the port.
+5. A new target file for zone `b` is written while Prometheus is running. The host appears within the refresh interval with no restart or reload.
+6. Grafana is healthy and has provisioned the fleet dashboard, which is then screenshotted with headless Chrome.
 
 ## Not verified
 
 - Neither installer has been run from this repository. The Linux one is checked for syntax only; the Windows one only parses.
-- The Windows rules have never had a Windows host to evaluate against. Metric names differ between windows_exporter releases (`windows_time_current_timestamp_seconds` and `windows_logical_disk_size_bytes` are two I would check first).
+- The Windows rules are unit-tested with made-up series but have never had a real Windows host to evaluate against. Metric names differ between windows_exporter releases (`windows_time_current_timestamp_seconds` and `windows_logical_disk_size_bytes` are two I would check first).
 - Whether the windows_exporter MSI adds its own firewall rule open to all addresses, next to the restricted one the script creates.
-- The clock-drift and read-only-filesystem rules have not been made to fire.
+- `WindowsClockDrift`, `LinuxHighCpu`, `LinuxLowMemory` and `LinuxDiskAlmostFull` have no unit test yet.

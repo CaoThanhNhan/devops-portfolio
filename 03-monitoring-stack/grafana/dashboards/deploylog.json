@@ -84,7 +84,11 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
@@ -112,14 +116,31 @@
       },
       "fieldConfig": {
         "defaults": {
-          "unit": "percentunit"
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.01
+              },
+              {
+                "color": "red",
+                "value": 0.05
+              }
+            ]
+          }
         },
         "overrides": []
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(http_requests_total{job=\"deploylog\",status=~\"5..\"}[5m])) / sum(rate(http_requests_total{job=\"deploylog\"}[5m]))",
+          "expr": "(sum(rate(http_requests_total{job=\"deploylog\",status=~\"5..\"}[5m])) or vector(0)) / sum(rate(http_requests_total{job=\"deploylog\"}[5m]))",
           "legendFormat": ""
         }
       ]

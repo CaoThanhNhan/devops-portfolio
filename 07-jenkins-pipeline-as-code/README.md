@@ -84,14 +84,16 @@ curl -s localhost:5000/v2/deploylog/tags/list # the image in the local registry
 
 1. `ruff`, the 9 unit tests and `shellcheck` on both scripts pass.
 2. The app image builds and passes `scripts/smoke_test.sh`, the same script the pipeline uses.
-3. The Jenkins image builds: Docker CLI installed, every plugin in `plugins.txt` resolved and downloaded.
-4. `docker compose up` starts Jenkins with no setup wizard. The admin user from `.env` can call the API, an anonymous call gets 403, and the job `deploylog` exists with the description written in `casc.yaml`. So the configuration file was loaded and Job DSL ran.
-5. From inside the Jenkins container, `docker version` reaches the host daemon through the mounted socket.
+3. `scripts/deploy.sh` releases the image to the staging container and `/readyz` answers on port 8090.
+4. `scripts/deploy.sh busybox:latest` is run next. The script must exit non-zero, and afterwards the staging container must be running the previous image and answering again. The last run took 34 seconds from the bad release to a working rollback, 30 of which are the wait for readiness.
+5. The Jenkins image builds: Docker CLI installed, every plugin in `plugins.txt` resolved and downloaded.
+6. `docker compose up` starts Jenkins with no setup wizard. The admin user from `.env` can call the API, an anonymous call gets 403, and the job `deploylog` exists with the description written in `casc.yaml`. So the configuration file was loaded and Job DSL ran.
+7. From inside the Jenkins container, `docker version` reaches the host daemon through the mounted socket.
 
-The job takes about 90 seconds; most of that is downloading plugins.
+The job takes about two minutes; most of that is downloading plugins.
 
 ## Not verified
 
 - The `Jenkinsfile` has not been executed by Jenkins in CI. The job exists, but nothing presses "Build Now". Running it needs this project at the root of a repository, because the job reads `Jenkinsfile` from the root.
-- `scripts/deploy.sh` was exercised with a stand-in for the `docker` command (first deploy, failed deploy with rollback, failed first deploy), not against real containers.
+- A failed first deploy, where there is no previous image to return to, is not covered against real containers.
 - The plugin list has no pinned versions, so two builds a month apart can produce different servers.

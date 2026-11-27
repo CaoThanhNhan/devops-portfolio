@@ -15,6 +15,10 @@ Prometheus, Alertmanager and Grafana for the Deploy Log service (project 01), st
 | Operations | Four runbooks that an on-call engineer can follow step by step |
 | Hygiene | Pinned image versions, UI ports bound to localhost, credentials in `.env` outside git |
 
+![Deploy Log dashboard](docs/dashboard.png)
+
+*Taken by the CI job with headless Chrome after about 100 seconds of generated traffic on a GitHub runner. The 404 line is the job requesting a path that does not exist.*
+
 ## How the pieces connect
 
 ```mermaid
@@ -68,12 +72,27 @@ Three ways to break the stack on purpose and see which alert answers.
 4. Within a few scrapes all four targets report `up == 1` and the blackbox probe of `/readyz` reports `probe_success == 1`.
 5. Prometheus has loaded the rules and lists exactly one active Alertmanager.
 6. Grafana is healthy and has provisioned the dashboard from the files in this folder.
+7. About 100 seconds of requests are sent to the service, including some to a path that does not exist, and the dashboard is screenshotted with headless Chrome.
+8. The service is stopped. `ServiceDown` must reach the firing state and appear in Alertmanager.
+9. The service is started again and the alert must clear.
 
-The whole job takes about 45 seconds on a GitHub-hosted runner.
+## Measured
+
+| What | Value | Where from |
+|---|---|---|
+| Stopping the app until `ServiceDown` fires | 88 s | CI. The rule has `for: 1m` and the scrape interval is 15 s |
+| `ServiceDown` firing until Alertmanager holds it | under 3 s | CI, polled every 3 s |
+| Starting the app until the alert clears | 30 s | CI |
+
+88 seconds is the price of `for: 1m`. Without it a single failed scrape would raise a critical alert.
+
+## What the first screenshot showed
+
+The first screenshot CI took had two faults that the JSON alone did not reveal. The error ratio panel said "No data" whenever there were no 5xx responses, because the numerator was an empty result, and "no data" on an error panel reads like broken monitoring. The query now falls back to zero. The deployments counter was drawn in red for no reason, since the default threshold colours anything above 80 as bad. It now has a fixed colour.
 
 ## Not verified
 
-- No alert is made to fire in CI. The three drills above are manual, and I have not recorded detection times for them yet.
-- There are no screenshots of the dashboard or of a firing alert in this README yet.
+- Only the service outage drill runs in CI. The error spike and disk filling drills are manual and I have no times for them.
+- The screenshot shows a stack that is a few minutes old on a CI runner, so the host panels are short and the disk prediction has no history to work with.
 - Alertmanager has no receiver, so nothing has ever been delivered anywhere.
 - The node exporter needs a Linux host or WSL2 to report real host metrics. On Docker Desktop it reports the Docker VM.

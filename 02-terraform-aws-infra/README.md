@@ -78,12 +78,24 @@ In a production setup the server would sit behind a load balancer in a private s
 
 ## What CI checks on every push
 
-`terraform fmt -check -recursive`, `terraform init -backend=false` and `terraform validate` with the real AWS provider downloaded. That proves the code is well-formed and every resource argument exists in the provider. It proves nothing about whether AWS accepts it.
+1. `terraform fmt -check -recursive`, `terraform init -backend=false` and `terraform validate` with the real AWS provider downloaded.
+2. `terraform test` runs [`tests/plan.tftest.hcl`](tests/plan.tftest.hcl) against a mocked AWS provider, so it needs no account and costs nothing. Six runs:
+
+| Run | What must hold |
+|---|---|
+| `database_is_private_and_encrypted` | Not publicly accessible, storage encrypted, password managed by AWS, subnet group made of private subnets only |
+| `database_accepts_only_the_app_security_group` | One ingress rule, port 5432, source is the app security group and no CIDR range |
+| `ssh_is_limited_to_the_admin_address` | Port 22 open to `admin_cidr` only; IMDSv2 required; root volume encrypted |
+| `ssh_open_to_the_world_is_rejected` | `admin_cidr = "0.0.0.0/0"` fails validation |
+| `unknown_environment_is_rejected` | `environment = "prod"` fails validation |
+| `production_turns_on_the_guards` | Deletion protection on, final snapshot kept |
+
+This proves the wiring between resources and the input guards. A mocked provider accepts anything, so it proves nothing about whether AWS accepts the configuration.
 
 ## Not verified
 
 This is the least proven project in the repository, and I would rather say so here than be asked.
 
-- `terraform plan` and `terraform apply` have never been run. They need an AWS account and create billable resources.
+- `terraform plan` and `terraform apply` have never been run against AWS. They need an account and create billable resources.
 - Because nothing was applied, I have no apply time, no cost figure, and no proof that the database is unreachable from outside the VPC. The check I would run: `psql` from my laptop must time out, `psql` from the EC2 instance must connect.
 - The Trivy configuration scan in this folder's own workflow file has not run either. See the three findings above that I expect it to report.

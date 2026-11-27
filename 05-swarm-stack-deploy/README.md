@@ -84,6 +84,10 @@ scp -r . user@server:/opt/swarm-demo         # includes images/
 3. `/api/ready` returns 200, which means the app resolved `demo-db` and queried PostgreSQL over the internal overlay network.
 4. While `./deploy.sh update-app` rolls the service, a loop requests `/api/health` twice a second. The job fails if one request fails. The last run recorded 0 failed requests.
 5. `./deploy.sh rollback` completes and the service spec is back to `APP_VERSION=1`.
+6. The health check is replaced with one that always fails. Swarm must end in `rollback_completed` on its own, and the service must still answer.
+7. A third row is written to `items`. `./deploy.sh save-images` exports all three images to one archive with a checksum.
+8. The stack is removed and the three images are deleted from the host, to stand in for a server that has never pulled them.
+9. `./deploy.sh deploy-offline` verifies the checksum, loads the archive and deploys with `--resolve-image never`. `/api/ready` must report 3 rows, so the data outlived the stack.
 
 ## Measured
 
@@ -92,9 +96,11 @@ scp -r . user@server:/opt/swarm-demo         # includes images/
 | First deploy, from `swarm init` to 2 of 2 replicas | about 20 s | CI, images already pulled for the build |
 | Failed requests during `update-app` with 2 replicas | 0 | CI, one request every 0.5 s |
 | Manual rollback until the service converged | about 70 s | CI, stop-first rollback of 2 tasks |
+| Failing health check until Swarm finished rolling back by itself | 30 s | CI, health interval 5 s, 2 retries |
+| Size of the offline image archive | 344 MB | `save-images` in CI: app, postgres:18-alpine, pgadmin4 |
 
 ## Not verified
 
 - More than one node. Placement constraints, the routing mesh across nodes and a node failure are untested.
-- `save-images` and `deploy-offline`.
-- Drill 1 above (a failing health check triggering the automatic rollback) and drill 3 (data surviving `remove` and `deploy`).
+- The offline path is tested on the machine that built the archive, with the images deleted first. It has not been copied to a second machine that really has no internet.
+- Drill 2 above (killing a container under load and counting failed requests).

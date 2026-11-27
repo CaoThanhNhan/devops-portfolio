@@ -67,6 +67,9 @@
   .proj .links a { margin-right: 16px; }
   .stack { font: 13px var(--mono); color: var(--muted); margin-top: 8px; }
 
+  .proj figure { margin: 14px 0 4px; }
+  .proj figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; display: block; }
+  .proj figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
   .plain { margin: 0; padding-left: 20px; max-width: 66ch; }
   .plain li { margin: 6px 0; }
 
@@ -158,7 +161,7 @@
       <p data-i18n="p2p">A VPC, one application server and a private RDS PostgreSQL, with the database password generated and held by AWS.</p>
       <dl>
         <dt class="ok" data-i18n="checked">Checked in CI</dt>
-        <dd data-i18n="p2a">Formatting and <code>terraform validate</code> against the AWS provider.</dd>
+        <dd data-i18n="p2a">Formatting, <code>terraform validate</code>, and six <code>terraform test</code> runs against a mocked AWS provider: the database is private and accepts only the app security group, SSH open to the world is rejected.</dd>
         <dt class="gap" data-i18n="notchecked">Not proven</dt>
         <dd data-i18n="p2g">It has never been applied to an AWS account. This is the least proven project here, and I say so in its README.</dd>
       </dl>
@@ -175,11 +178,12 @@
         <dd><ul>
           <li data-i18n="p3a"><code>promtool</code> and <code>amtool</code> accept the configuration and the rules.</li>
           <li data-i18n="p3b">The stack starts, all four scrape targets are up and the outside-in readiness probe succeeds.</li>
-          <li data-i18n="p3c">Prometheus has found Alertmanager, and Grafana has loaded the dashboard from files.</li>
+          <li data-i18n="p3c">The service is stopped on purpose. <code>ServiceDown</code> fired after 88 seconds in the last run, reached Alertmanager, and cleared after a restart.</li>
         </ul></dd>
         <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p3g">No alert is fired on purpose in CI; the incident drills are manual. No notification channel is configured.</dd>
+        <dd data-i18n="p3g">The error-spike and disk-filling drills are still manual. No notification channel is configured.</dd>
       </dl>
+      <figure><a href="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/03-monitoring-stack/docs/dashboard.png" target="_blank" rel="noopener"><img loading="lazy" alt="Grafana dashboard for the Deploy Log service" src="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/03-monitoring-stack/docs/dashboard.png"></a><figcaption data-i18n="p3f">The dashboard as the CI job saw it, after about 100 seconds of generated traffic. Screenshot taken by the workflow itself.</figcaption></figure>
       <div class="stack">Prometheus · PromQL · Alertmanager · Grafana · blackbox exporter</div>
       <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/03-monitoring-stack" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
     </article>
@@ -211,10 +215,11 @@
         <dd><ul>
           <li data-i18n="p5a">The stack is deployed on a single-node swarm, and the app reaches the database over the internal overlay network.</li>
           <li data-i18n="p5b">During a rolling update the service is probed twice a second, and the job fails on a single failed request.</li>
-          <li data-i18n="p5c">Rollback returns the service to its previous spec.</li>
+          <li data-i18n="p5c">A failing health check makes Swarm roll back by itself, in 30 seconds in the last run.</li>
+          <li data-i18n="p5d">The images are exported, deleted from the host and the stack is redeployed from the archive alone. A row written before is still there.</li>
         </ul></dd>
         <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p5g">More than one node, and the offline path from image archives.</dd>
+        <dd data-i18n="p5g">More than one node, and copying the archive to a second machine that really has no internet.</dd>
       </dl>
       <div class="stack">Docker Swarm · Bash · PostgreSQL · Node.js</div>
       <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/05-swarm-stack-deploy" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
@@ -227,13 +232,14 @@
       <dl>
         <dt class="ok" data-i18n="checked">Checked in CI</dt>
         <dd><ul>
-          <li data-i18n="p6a"><code>promtool</code> accepts the configuration and all 9 rules; the PowerShell installer parses.</li>
+          <li data-i18n="p6a">Unit tests feed made-up series to the alert rules: one host down, half a zone down, a clock 100 seconds off, a disk that turns read-only.</li>
           <li data-i18n="p6b">A host declared in a target file comes up with its zone, role and host labels.</li>
           <li data-i18n="p6c">A host added to a target file appears in Prometheus without a restart.</li>
         </ul></dd>
         <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p6g">The two exporter install scripts have not been run from this repository, and the Windows rules have had no Windows host to scrape.</dd>
+        <dd data-i18n="p6g">The two exporter install scripts have not been run from this repository, and the Windows rules have had no real Windows host to scrape.</dd>
       </dl>
+      <figure><a href="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/06-fleet-monitoring/docs/dashboard.png" target="_blank" rel="noopener"><img loading="lazy" alt="Grafana fleet summary dashboard" src="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/06-fleet-monitoring/docs/dashboard.png"></a><figcaption data-i18n="p6f">The fleet dashboard on a CI runner, screenshot taken by the workflow itself. The Windows panels are empty because CI has no Windows host.</figcaption></figure>
       <div class="stack">Prometheus · Grafana · node_exporter · windows_exporter · PowerShell</div>
       <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/06-fleet-monitoring" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
     </article>
@@ -247,10 +253,10 @@
         <dd><ul>
           <li data-i18n="p7a">The Jenkins image builds and starts with no setup wizard.</li>
           <li data-i18n="p7b">The admin login works, anonymous access is refused, and the job declared in the configuration file exists.</li>
-          <li data-i18n="p7c">The app image passes the pipeline's own smoke test, and Jenkins can reach the Docker daemon.</li>
+          <li data-i18n="p7c">The deploy script releases a good image, then one that cannot serve. It must report failure and put the previous image back, which took 34 seconds.</li>
         </ul></dd>
         <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p7g">The Jenkinsfile has not been run inside Jenkins by CI. Its deploy and rollback script was only exercised against a stand-in for Docker.</dd>
+        <dd data-i18n="p7g">The Jenkinsfile has not been run inside Jenkins by CI. The job exists, but nothing starts a build.</dd>
       </dl>
       <div class="stack">Jenkins · Configuration as Code · Job DSL · Docker</div>
       <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/07-jenkins-pipeline-as-code" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
@@ -279,8 +285,8 @@
     <h2 data-i18n="gaps_h">What is not done yet</h2>
     <p class="sub" data-i18n="gaps_p">I would rather list this myself than have it found.</p>
     <ul class="plain">
-      <li data-i18n="g1">Nothing here runs in a cloud account. The Terraform code is validated and has never been applied.</li>
-      <li data-i18n="g2">The READMEs have no screenshots of dashboards or firing alerts yet.</li>
+      <li data-i18n="g1">Nothing here runs in a cloud account. The Terraform code is tested against a mocked provider and has never been applied.</li>
+      <li data-i18n="g2">The dashboard screenshots come from a CI runner a few minutes after start, not from a system with real history.</li>
       <li data-i18n="g3">Kubernetes and AWS are personal-project experience. At work I run Docker, Swarm and virtual machines.</li>
       <li data-i18n="g4">The projects share one repository, so the commit history is short and recent.</li>
     </ul>
@@ -354,14 +360,16 @@ const VI = {
   p1g: "Đẩy image lên registry và triển khai lên một cluster chạy lâu dài. Pipeline đó có trong thư mục, nhưng cần một cluster và một secret mà tôi chưa thiết lập.",
   p2h: "Hạ tầng AWS bằng Terraform",
   p2p: "Một VPC, một máy chủ ứng dụng và RDS PostgreSQL riêng tư, mật khẩu database do AWS sinh và giữ.",
-  p2a: "Định dạng và <code>terraform validate</code> với provider AWS.",
+  p2a: "Định dạng, <code>terraform validate</code>, và sáu bài <code>terraform test</code> với provider AWS giả lập: database riêng tư và chỉ nhận kết nối từ security group của ứng dụng, mở SSH cho cả thế giới thì bị từ chối.",
   p2g: "Chưa từng được apply lên một tài khoản AWS. Đây là dự án ít được chứng minh nhất ở đây, và README của nó cũng ghi như vậy.",
   p3h: "Stack giám sát và cảnh báo",
   p3p: "Prometheus, Alertmanager và Grafana quanh dịch vụ của dự án 01, có 8 luật cảnh báo và runbook cho từng loại cảnh báo.",
   p3a: "<code>promtool</code> và <code>amtool</code> chấp nhận cấu hình và các luật.",
   p3b: "Stack khởi động, cả bốn mục tiêu scrape đều up và phép thử readiness từ bên ngoài thành công.",
-  p3c: "Prometheus tìm thấy Alertmanager, và Grafana nạp dashboard từ file.",
-  p3g: "CI không cố ý làm cảnh báo nổ; các bài diễn tập sự cố là thủ công. Chưa cấu hình kênh nhận thông báo.",
+  p3c: "Dịch vụ bị cố ý dừng. Ở lần chạy gần nhất <code>ServiceDown</code> nổ sau 88 giây, tới được Alertmanager, và tắt sau khi khởi động lại.",
+  p3g: "Bài diễn tập tăng lỗi và đầy đĩa vẫn làm thủ công. Chưa cấu hình kênh nhận thông báo.",
+  p3f: "Dashboard đúng như job CI nhìn thấy, sau khoảng 100 giây lưu lượng tạo ra để thử. Ảnh do chính workflow chụp.",
+  p6f: "Dashboard đội máy trên máy chạy CI, ảnh do chính workflow chụp. Các ô Windows trống vì CI không có máy Windows.",
   p4h: "Bộ công cụ vận hành Linux và database",
   p4p: "Script Bash sao lưu PostgreSQL, kiểm thử khôi phục để chứng minh bản sao lưu dùng được, kiểm tra sức khỏe máy chủ và dọn log.",
   p4a: "Một database được sao lưu rồi khôi phục vào database tạm, sau đó database tạm bị xóa.",
@@ -372,20 +380,21 @@ const VI = {
   p5p: "Ứng dụng web, PostgreSQL và pgAdmin trong một stack, kèm script để triển khai, cập nhật, rollback và triển khai khi không có internet. Đội tôi dùng Swarm, nên đây là mô hình gần công việc hằng ngày của tôi nhất.",
   p5a: "Stack được triển khai trên swarm một node, và ứng dụng kết nối database qua mạng overlay nội bộ.",
   p5b: "Trong lúc rolling update, dịch vụ được gọi thử hai lần mỗi giây, và job thất bại nếu có một request lỗi.",
-  p5c: "Rollback đưa dịch vụ về cấu hình trước đó.",
-  p5g: "Nhiều hơn một node, và đường triển khai offline từ file image.",
+  p5c: "Health check lỗi khiến Swarm tự rollback, mất 30 giây ở lần chạy gần nhất.",
+  p5d: "Image được xuất ra file, xóa khỏi máy, rồi stack được triển khai lại chỉ từ file đó. Dòng dữ liệu ghi trước đó vẫn còn.",
+  p5g: "Nhiều hơn một node, và việc chép file sang một máy thứ hai thật sự không có internet.",
   p6h: "Giám sát đội máy Linux và Windows",
   p6p: "Giám sát cho cả một đội máy chứ không phải một ứng dụng: máy nào down, đĩa nào sắp đầy, đồng hồ máy nào sai. Bản dựng lại tổng quát của thứ tôi đã cài ở công việc.",
-  p6a: "<code>promtool</code> chấp nhận cấu hình và cả 9 luật; script cài đặt PowerShell phân tích cú pháp được.",
+  p6a: "Unit test đưa chuỗi số liệu giả vào các luật cảnh báo: một máy down, nửa vùng down, đồng hồ lệch 100 giây, đĩa chuyển sang chỉ đọc.",
   p6b: "Một máy khai báo trong file target lên trạng thái up với đủ nhãn zone, role và host.",
   p6c: "Một máy thêm vào file target xuất hiện trong Prometheus mà không cần khởi động lại.",
-  p6g: "Hai script cài exporter chưa được chạy từ repository này, và các luật cho Windows chưa có máy Windows nào để scrape.",
+  p6g: "Hai script cài exporter chưa được chạy từ repository này, và các luật cho Windows chưa có máy Windows thật nào để scrape.",
   p7h: "Jenkins pipeline dưới dạng code",
   p7p: "Một máy chủ Jenkins dựng lại từ file: plugin, người dùng, credential và job pipeline. Đây là bài thực hành, vì tôi không dùng Jenkins ở công việc.",
   p7a: "Image Jenkins build được và khởi động không qua trình cài đặt ban đầu.",
   p7b: "Đăng nhập admin hoạt động, truy cập ẩn danh bị từ chối, và job khai báo trong file cấu hình có tồn tại.",
-  p7c: "Image ứng dụng qua được smoke test của chính pipeline, và Jenkins gọi được Docker daemon.",
-  p7g: "CI chưa chạy Jenkinsfile bên trong Jenkins. Script triển khai và rollback mới chỉ được thử với một lệnh Docker giả lập.",
+  p7c: "Script triển khai phát hành một image tốt, rồi một image không phục vụ được. Nó phải báo lỗi và đưa image trước trở lại, mất 34 giây.",
+  p7g: "CI chưa chạy Jenkinsfile bên trong Jenkins. Job có tồn tại nhưng chưa có gì kích hoạt một lần build.",
   p8h: "Đăng nhập một lần bằng Keycloak",
   p8p: "Keycloak đăng nhập người dùng vào Grafana qua OpenID Connect và quyết định họ là Admin, Editor hay Viewer. Cũng là bài thực hành.",
   p8a: "File realm trong Git không chứa secret và không chứa người dùng. Keycloak, database của nó và Grafana khởi động từ file đó.",
@@ -394,8 +403,8 @@ const VI = {
   p8g: "Một lần đăng nhập đầy đủ qua trình duyệt, và sáu bài diễn tập thủ công trong README.",
   gaps_h: "Những gì chưa làm được",
   gaps_p: "Tôi muốn tự liệt kê hơn là để người khác phát hiện.",
-  g1: "Không có gì ở đây chạy trên tài khoản cloud. Code Terraform đã validate nhưng chưa từng apply.",
-  g2: "Các README chưa có ảnh chụp dashboard hay cảnh báo đang nổ.",
+  g1: "Không có gì ở đây chạy trên tài khoản cloud. Code Terraform được kiểm thử với provider giả lập và chưa từng apply.",
+  g2: "Ảnh chụp dashboard lấy từ máy chạy CI vài phút sau khi khởi động, không phải từ một hệ thống có lịch sử thật.",
   g3: "Kubernetes và AWS là kinh nghiệm từ dự án cá nhân. Ở công việc tôi chạy Docker, Swarm và máy ảo.",
   g4: "Các dự án nằm chung một repository nên lịch sử commit ngắn và mới.",
   skills_h: "Kỹ năng, theo nơi tôi đã dùng",
