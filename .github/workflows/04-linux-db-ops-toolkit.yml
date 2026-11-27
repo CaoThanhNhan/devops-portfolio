@@ -33,23 +33,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck scripts/*.sh
-      - name: Client tools match the server major version
+      - name: Wrapper that runs the client tools from the same major version as the server
+        # pg_dump from a newer major writes settings an older server rejects on restore,
+        # so the scripts run with the 16 client tools against the 16 server.
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
-          pg_dump --version
+          mkdir -p "$RUNNER_TEMP/backups"
+          cat > "$RUNNER_TEMP/pg16" <<'SH'
+          #!/bin/sh
+          exec docker run --rm --network host -e PGHOST -e PGUSER -e PGPASSWORD -e BACKUP_DIR=/backups \
+            -v "$GITHUB_WORKSPACE/04-linux-db-ops-toolkit/scripts:/scripts:ro" -v "$RUNNER_TEMP/backups:/backups" postgres:16 "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/pg16"
       - name: Seed a database
         run: |
-          createdb shop
-          psql -d shop -c "create table orders(id serial primary key, note text); insert into orders(note) select 'row ' || g from generate_series(1, 1000) g;"
+          "$RUNNER_TEMP/pg16" createdb shop
+          "$RUNNER_TEMP/pg16" psql -d shop -c "create table orders(id serial primary key, note text); insert into orders(note) select 'row ' || g from generate_series(1, 1000) g;"
       - name: Back up
-        run: BACKUP_DIR="$RUNNER_TEMP/backups" scripts/pg_backup.sh shop
+        run: |
+          "$RUNNER_TEMP/pg16" /scripts/pg_backup.sh shop
+          sudo ls -l "$RUNNER_TEMP/backups"
       - name: Restore the backup into a scratch database
-        run: BACKUP_DIR="$RUNNER_TEMP/backups" scripts/pg_restore_test.sh shop
+        run: |
+          "$RUNNER_TEMP/pg16" /scripts/pg_restore_test.sh shop | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The scratch database is gone afterwards
+        run: test "$("$RUNNER_TEMP/pg16" psql -At -c "select count(*) from pg_database where datname like 'restore_test_%'")" = "0"
       - name: A corrupted backup is refused
         run: |
-          f=$(ls "$RUNNER_TEMP"/backups/shop_*.dump)
-          echo garbage >> "$f"
-          if BACKUP_DIR="$RUNNER_TEMP/backups" scripts/pg_restore_test.sh shop; then
+          sudo sh -c "echo garbage >> $RUNNER_TEMP/backups/shop_*.dump"
+          if "$RUNNER_TEMP/pg16" /scripts/pg_restore_test.sh shop; then
             echo "restore test accepted a file that fails its checksum"; exit 1
           fi
       - name: Health check runs

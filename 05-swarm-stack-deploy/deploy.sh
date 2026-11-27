@@ -54,8 +54,8 @@ load_images() {
 stack_deploy() { docker stack deploy ${RESOLVE_IMAGE:+--resolve-image "$RESOLVE_IMAGE"} -c stack.yml "$STACK_NAME"; }
 
 wait_healthy() {
-  local i want have
-  for i in $(seq 1 40); do
+  local want have
+  for _ in $(seq 1 40); do
     read -r have want < <(docker service ls --filter "name=${STACK_NAME}_app" --format "{{.Replicas}}" | tr "/" " ") || true
     if [[ -n "${want:-}" && "$have" == "$want" ]]; then echo "app is up ($have/$want)"; return 0; fi
     sleep 5

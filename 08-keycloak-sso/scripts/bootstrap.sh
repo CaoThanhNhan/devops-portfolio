@@ -5,6 +5,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 [ -f .env ] || { echo "ERROR: .env not found (cp .env.example .env)" >&2; exit 1; }
+# shellcheck source=/dev/null
 set -a; . ./.env; set +a
 
 : "${KC_ADMIN_PASSWORD:?}" "${GRAFANA_OAUTH_SECRET:?}" "${DEMO_USER_PASSWORD:?}"
