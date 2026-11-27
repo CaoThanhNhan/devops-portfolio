@@ -18,6 +18,8 @@ defaults:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # only used by the manual run that refreshes docs/dashboard.png
     steps:
       - uses: actions/checkout@v4
       - name: Check Prometheus config and alert rules
@@ -81,6 +83,16 @@ jobs:
         with:
           name: dashboard-deploylog
           path: ${{ runner.temp }}/dashboard-deploylog.png
+      - name: Keep the screenshot in the repository (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          mkdir -p docs
+          cp "$RUNNER_TEMP/dashboard-deploylog.png" docs/dashboard.png
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/dashboard.png
+          git commit -m "03-monitoring-stack: refresh the dashboard screenshot from CI" || exit 0
+          git push
       - name: Stop the service and time how long ServiceDown takes to fire and reach Alertmanager
         run: |
           docker compose stop app
