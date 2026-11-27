@@ -1,5 +1,7 @@
 # AWS infrastructure with Terraform
 
+[![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml)
+
 Terraform code that provisions the network, an application server and a managed PostgreSQL database for the Deploy Log service (project 01). The database sits in private subnets and accepts connections only from the application server.
 
 ## What it shows
@@ -15,20 +17,23 @@ Terraform code that provisions the network, an application server and a managed 
 
 ## Architecture
 
+```mermaid
+flowchart TB
+  net(["Internet"]) --> igw["Internet gateway"]
+  subgraph vpc ["VPC 10.20.0.0/16"]
+    subgraph pub ["Public subnets: 10.20.0.0/24 in AZ a, 10.20.1.0/24 in AZ b"]
+      ec2["EC2 app server, Docker"]
+    end
+    subgraph priv ["Private subnets: 10.20.10.0/24 in AZ a, 10.20.11.0/24 in AZ b"]
+      rds[("RDS PostgreSQL 16")]
+    end
+  end
+  igw -->|"80 from anywhere, 22 from the admin IP"| ec2
+  ec2 -->|"5432, allowed only from the app security group"| rds
+  sm["Secrets Manager"] -.-|"holds the database password"| rds
 ```
-                      Internet
-                         |
-                 Internet Gateway
-                         |
-  VPC 10.20.0.0/16 ------+--------------------------------
-  | public  10.20.0.0/24  (AZ a)   EC2 app server (Docker)
-  | public  10.20.1.0/24  (AZ b)
-  | private 10.20.10.0/24 (AZ a)   RDS PostgreSQL
-  | private 10.20.11.0/24 (AZ b)   (subnet group needs two AZs)
-  --------------------------------------------------------
-  app SG: 80 from anywhere, 22 from admin IP
-  db SG:  5432 from app SG only
-```
+
+The subnet group needs two availability zones, which is why there are two private subnets for one database.
 
 ## Usage
 
@@ -40,7 +45,7 @@ terraform apply dev.tfplan
 terraform output
 ```
 
-Destroy everything when you finish practising:
+Destroy everything afterwards:
 
 ```bash
 terraform destroy
@@ -71,12 +76,14 @@ The Trivy configuration scan reports three findings that are intentional here, s
 
 In a production setup the server would sit behind a load balancer in a private subnet, and these findings would become blocking.
 
-## Results to record
+## What CI checks on every push
 
-- Time for `terraform apply` from empty account to working stack: [X] min
-- Monthly cost estimate from the AWS Pricing Calculator: [X] USD
-- Proof that the database is private: `psql` from your laptop times out, `psql` from the EC2 instance connects (the client is installed by user data; read the password from the secret in `terraform output db_secret_arn` with your own AWS credentials).
+`terraform fmt -check -recursive`, `terraform init -backend=false` and `terraform validate` with the real AWS provider downloaded. That proves the code is well-formed and every resource argument exists in the provider. It proves nothing about whether AWS accepts it.
 
-## Verification status
+## Not verified
 
-`terraform fmt -check` passes, so the syntax is valid. `terraform validate` and `terraform plan` have not been run yet (they need the AWS provider and an AWS account).
+This is the least proven project in the repository, and I would rather say so here than be asked.
+
+- `terraform plan` and `terraform apply` have never been run. They need an AWS account and create billable resources.
+- Because nothing was applied, I have no apply time, no cost figure, and no proof that the database is unreachable from outside the VPC. The check I would run: `psql` from my laptop must time out, `psql` from the EC2 instance must connect.
+- The Trivy configuration scan in this folder's own workflow file has not run either. See the three findings above that I expect it to report.

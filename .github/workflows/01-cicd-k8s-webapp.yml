@@ -77,7 +77,7 @@ jobs:
           sleep 3
           curl -fsS http://127.0.0.1:8000/readyz
           curl -fsS -X POST http://127.0.0.1:8000/api/deployments -H 'Content-Type: application/json' \
-            -d '{"service":"api","version":"1.0.0","environment":"ci"}'
+            -d '{"service":"api","version":"1.0.0","environment":"staging"}'
           curl -fsS http://127.0.0.1:8000/api/deployments | jq -e 'length >= 1'
       - name: Release the broken image and confirm the old pods keep serving
         run: |

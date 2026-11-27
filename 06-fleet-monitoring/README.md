@@ -1,10 +1,25 @@
 # 06. Fleet monitoring for mixed Linux and Windows hosts
 
+[![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml)
+
 Prometheus and Grafana for a fleet of servers rather than one application: who is up, who is down, which disks are filling, and whose clock is wrong. Hosts are grouped by network zone and role.
 
 This is a generic rebuild of the kind of monitoring I work with on on-premises platforms with Ubuntu and Windows Server machines. Nothing here comes from an employer or client: host names are examples and the dashboard was written for this repository.
 
 Project 03 answers "is my service healthy?". This project answers "is my fleet healthy?".
+
+## How a host gets into monitoring
+
+```mermaid
+flowchart LR
+  f1["targets/linux-*.yml"] --> sd["file-based discovery"]
+  f2["targets/windows-*.yml"] --> sd
+  sd -->|"adds zone, role and host labels"| prom["Prometheus"]
+  prom -->|":9100"| ne["node_exporter on Ubuntu hosts"]
+  prom -->|":9182"| we["windows_exporter on Windows hosts"]
+  prom --> rules["9 alert rules"]
+  prom --> graf["Grafana fleet dashboard, filtered by zone"]
+```
 
 ## What is inside
 
@@ -46,12 +61,17 @@ There is no Alertmanager here, so firing alerts show in the Prometheus UI and on
 - Pin exporter versions across the fleet. Metric names change between windows_exporter releases, and mixed versions break dashboards for some hosts only.
 - Keep the offline install path working. Many servers cannot reach GitHub.
 
-## Results to record
+## What CI checks on every push
 
-- Hosts monitored: [N] Linux, [N] Windows
-- Time from stopping a host's exporter to `HostDown` firing: [X] min
-- Time to add a new host to monitoring, end to end: [X] min
+1. `promtool check config` accepts the configuration and all 9 alert rules (Prometheus 3.1).
+2. `shellcheck` passes on the Linux installer, and the PowerShell parser reports no errors in the Windows installer.
+3. The stack starts, and the host declared in `targets/linux-zone-a.yml` reports `up == 1` with the labels `zone="a"`, `role="demo"` and `host="node-exporter"`. That last label proves the relabelling that strips the port.
+4. A new target file for zone `b` is written while Prometheus is running. The host appears within the refresh interval with no restart or reload.
+5. Grafana is healthy and has provisioned the fleet dashboard.
 
-## Not verified yet
+## Not verified
 
-`promtool check config` passes for the config and all 9 rules (Prometheus 3.1), YAML and JSON parse, and the bash script passes `bash -n`. The stack has not been started from this repository and the exporter scripts have not been run. Do both, and check the metric names against the windows_exporter version you install (`windows_time_current_timestamp_seconds` and `windows_logical_disk_size_bytes` differ in some releases), and whether the MSI adds its own firewall rule open to all addresses, before quoting this project.
+- Neither installer has been run from this repository. The Linux one is checked for syntax only; the Windows one only parses.
+- The Windows rules have never had a Windows host to evaluate against. Metric names differ between windows_exporter releases (`windows_time_current_timestamp_seconds` and `windows_logical_disk_size_bytes` are two I would check first).
+- Whether the windows_exporter MSI adds its own firewall rule open to all addresses, next to the restricted one the script creates.
+- The clock-drift and read-only-filesystem rules have not been made to fire.

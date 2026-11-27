@@ -1,5 +1,7 @@
 # Monitoring and alerting stack
 
+[![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml)
+
 Prometheus, Alertmanager and Grafana for the Deploy Log service (project 01), started with one command. The dashboard and alert rules are stored as code, and every alert links to a runbook.
 
 ## What it shows
@@ -13,10 +15,23 @@ Prometheus, Alertmanager and Grafana for the Deploy Log service (project 01), st
 | Operations | Four runbooks that an on-call engineer can follow step by step |
 | Hygiene | Pinned image versions, UI ports bound to localhost, credentials in `.env` outside git |
 
+## How the pieces connect
+
+```mermaid
+flowchart LR
+  app["Deploy Log app"] -->|"/metrics"| prom["Prometheus"]
+  node["node exporter"] -->|"host metrics"| prom
+  bb["blackbox exporter"] -->|"probes /readyz from outside"| app
+  bb --> prom
+  prom -->|"8 alert rules"| am["Alertmanager"]
+  am -->|"grouping and inhibition"| rcv["receiver, none configured yet"]
+  prom --> graf["Grafana dashboard, provisioned from files"]
+```
+
 ## Run it
 
 ```bash
-# 1. Build the application image from project 01 (clone that repository next to this one)
+# 1. Build the application image from project 01
 docker build -t deploylog:local ../01-cicd-k8s-webapp
 
 # 2. Start the stack
@@ -30,7 +45,7 @@ docker compose up -d
 
 ## Incident drills
 
-Practise each one, take a screenshot of the alert firing, and note how long detection took.
+Three ways to break the stack on purpose and see which alert answers.
 
 | Drill | How to trigger | Expected alert |
 |---|---|---|
@@ -45,14 +60,20 @@ Practise each one, take a screenshot of the alert firing, and note how long dete
 - **`predict_linear` for disk.** A warning a day ahead is more useful than a page when the disk is already full.
 - **Ratios, not counts.** A 5% error ratio means the same at 10 and at 10,000 requests per second.
 
-## Results to record
+## What CI checks on every push
 
-- Time from stopping the app to the alert firing: [X] seconds
-- Screenshots of the dashboard and of a firing alert: `docs/` (add them)
-- Number of drills run with a written timeline: [N]
+1. `promtool check config` accepts `prometheus.yml` and all 8 rules in `alerts.yml`.
+2. `amtool check-config` accepts the Alertmanager routing, including the inhibition rule.
+3. The app image is built from project 01 and the whole stack starts with `docker compose up -d`.
+4. Within a few scrapes all four targets report `up == 1` and the blackbox probe of `/readyz` reports `probe_success == 1`.
+5. Prometheus has loaded the rules and lists exactly one active Alertmanager.
+6. Grafana is healthy and has provisioned the dashboard from the files in this folder.
 
-## Verification status
+The whole job takes about 45 seconds on a GitHub-hosted runner.
 
-The node exporter needs a Linux host or WSL2 to report real host metrics; on Docker Desktop it reports the Docker VM.
+## Not verified
 
-All YAML and JSON files parse. The stack has not yet been started end to end, and the rules have not been checked with `promtool check rules` (run `docker compose exec prometheus promtool check rules /etc/prometheus/alerts.yml`).
+- No alert is made to fire in CI. The three drills above are manual, and I have not recorded detection times for them yet.
+- There are no screenshots of the dashboard or of a firing alert in this README yet.
+- Alertmanager has no receiver, so nothing has ever been delivered anywhere.
+- The node exporter needs a Linux host or WSL2 to report real host metrics. On Docker Desktop it reports the Docker VM.

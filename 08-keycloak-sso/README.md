@@ -1,5 +1,7 @@
 # 08. Single sign-on with Keycloak
 
+[![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml)
+
 Keycloak as the identity provider for Grafana, using OpenID Connect. Users sign in once at Keycloak, and their Keycloak role decides whether they are an Admin, Editor or Viewer in Grafana. A user without one of the three roles is refused.
 
 Internal tools tend to collect their own local accounts: one password per tool, and nobody removes them when a person leaves. Central login fixes that, and it is a common request in on-premises environments.
@@ -18,20 +20,20 @@ Internal tools tend to collect their own local accounts: one password per tool, 
 
 ## Login flow
 
-```
-Browser                    Grafana :3000                   Keycloak :8080
-   | 1. open Grafana            |                               |
-   |--------------------------->|                               |
-   | 2. redirect to Keycloak (client_id, code_challenge)        |
-   |<---------------------------|                               |
-   | 3. sign in ----------------------------------------------->|
-   | 4. redirect back with a one-time code                      |
-   |<-----------------------------------------------------------|
-   | 5. code ------------------>| 6. code + secret + verifier ->|
-   |                            |<-- 7. ID token, access token -|
-   |                            | 8. read "roles", pick Admin, Editor or Viewer
-   | 9. session cookie          |
-   |<---------------------------|
+```mermaid
+sequenceDiagram
+  participant B as Browser
+  participant G as Grafana (port 3000)
+  participant K as Keycloak (port 8080)
+  B->>G: 1. open Grafana
+  G-->>B: 2. redirect to Keycloak (client_id, code_challenge)
+  B->>K: 3. sign in
+  K-->>B: 4. redirect back with a one-time code
+  B->>G: 5. code
+  G->>K: 6. code + client secret + code_verifier
+  K-->>G: 7. ID token and access token
+  Note over G: 8. read the roles claim, pick Admin, Editor or Viewer
+  G-->>B: 9. session cookie
 ```
 
 Steps 2 to 4 go through the browser, so they use the public address `localhost:8080`. Steps 6 and 7 are server to server and use the compose network name `keycloak:8080`. Getting these two addresses right is the usual first obstacle, and it is why `KC_HOSTNAME` is fixed while back-channel requests are allowed to use the internal name.
@@ -87,14 +89,19 @@ This lab uses `start-dev` over HTTP. A production setup changes the following:
 - Client secret in a secret store, rotated on a schedule.
 - The Keycloak admin console not reachable from the internet.
 
-## Results to record
+## What CI checks on every push
 
-- Screenshots: Keycloak login page, Grafana showing each of the three roles, the refused login
-- Time to onboard a new tool behind the same realm (for example Jenkins from project 07): [X] minutes
-- Number of drills run with a written note of what happened: [N]
+1. The realm file contains no `secret`, `password` or user entry.
+2. Keycloak, its database and Grafana start with random values written into `.env`.
+3. `scripts/bootstrap.sh` signs in with `kcadm.sh`, sets the client secret and creates alice, bob and carol with their roles.
+4. `bootstrap.sh` is run a second time and must report all three users as already existing.
+5. `scripts/check_sso.sh` passes: the realm publishes its OpenID configuration, the issuer is the public address, Grafana is healthy, the Grafana login redirects to Keycloak with `client_id=grafana`, and the redirect carries a PKCE challenge with method S256.
+6. A token is requested for alice and sent to the userinfo endpoint. The answer must contain `grafana-admin` in the `roles` claim. For this one check the job enables the password grant on the client and clears alice's forced password change; the realm file keeps the grant disabled.
 
-## Verification status
+Before this job existed, the hostname settings, the role mapper and the `kcadm.sh` commands were written from documentation only. All of them worked on the first CI run.
 
-Checked: `docker compose config` accepts the compose file, the realm file is valid JSON, both scripts pass a shell syntax check.
+## Not verified
 
-Not yet run: the stack itself. The Keycloak hostname settings, the role claim mapping and the `kcadm.sh` commands in `bootstrap.sh` are written from the documented behaviour of Keycloak 26 and Grafana 11 and still have to be proven by a real login. Run `scripts/check_sso.sh` and the six drills before describing this project in an interview.
+- A complete login through a browser: Keycloak page, redirect back, Grafana session with the right role. CI checks both ends of it but not the browser in the middle.
+- The six drills above.
+- That Grafana refuses a user with no `grafana-*` role. Strict mode is configured; I have not watched it refuse anyone.

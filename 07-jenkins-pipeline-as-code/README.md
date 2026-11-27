@@ -1,5 +1,7 @@
 # 07. Jenkins pipeline as code
 
+[![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml)
+
 A Jenkins server that is built from files: plugins, users, credentials and the pipeline job are all declared in this repository. `docker compose up` gives a working Jenkins with one job that tests, builds, scans, publishes and deploys a small service, and rolls the deployment back if the new version does not become ready.
 
 It is the Jenkins counterpart of project 01, which does the same job with GitHub Actions. Many on-premises teams run Jenkins, so I wanted the same pipeline in both.
@@ -18,17 +20,16 @@ It is the Jenkins counterpart of project 01, which does the same job with GitHub
 
 ## Architecture
 
-```
-git push --> Jenkins (polls every 5 minutes)
-               |
-               |  Jenkinsfile
-               |-- docker build --target test  -> ruff + pytest -> JUnit report
-               |-- docker build --target runtime
-               |-- smoke test   (start container, wait for /readyz)
-               |-- Trivy scan   (HIGH, CRITICAL)
-               |-- docker push  -> registry (localhost:5000)        main only
-               '-- deploy.sh    -> staging container on :8090        main only
-                                   '-- not ready in 30 s -> previous image again
+```mermaid
+flowchart LR
+  push["git push"] -->|"polled every 5 minutes"| jf
+  subgraph jenkins ["Jenkins, built from casc.yaml and plugins.txt"]
+    jf["Jenkinsfile"] --> t["build test stage: ruff + pytest, JUnit report"]
+    t --> b["build runtime image"] --> s["smoke test: wait for /readyz"] --> v["Trivy scan"]
+  end
+  v -->|"main only"| reg[("registry on localhost:5000")]
+  reg --> dep["deploy.sh: staging container on :8090"]
+  dep -.->|"not ready in 30 s"| prev["start the previous image again"]
 ```
 
 Jenkins runs in a container and drives the host's Docker daemon through the mounted socket. The pipeline uses only the Docker CLI, so Jenkins needs no Python, Node or other toolchain.
@@ -79,14 +80,18 @@ curl -s localhost:5000/v2/deploylog/tags/list # the image in the local registry
 - Jenkins and the registry listen on `127.0.0.1` only.
 - The plugin list has no versions pinned yet. After the first successful build, record the installed versions (`Manage Jenkins > Plugins`) in `plugins.txt` as `name:version`.
 
-## Results to record
+## What CI checks on every push
 
-- Time for a full pipeline run, first and second run: [X] min, [Y] min
-- Time from `docker compose up` to a usable Jenkins: [X] min
-- Time for the rollback drill to restore the previous release: [X] seconds
+1. `ruff`, the 9 unit tests and `shellcheck` on both scripts pass.
+2. The app image builds and passes `scripts/smoke_test.sh`, the same script the pipeline uses.
+3. The Jenkins image builds: Docker CLI installed, every plugin in `plugins.txt` resolved and downloaded.
+4. `docker compose up` starts Jenkins with no setup wizard. The admin user from `.env` can call the API, an anonymous call gets 403, and the job `deploylog` exists with the description written in `casc.yaml`. So the configuration file was loaded and Job DSL ran.
+5. From inside the Jenkins container, `docker version` reaches the host daemon through the mounted socket.
 
-## Verification status
+The job takes about 90 seconds; most of that is downloading plugins.
 
-Checked: the 9 unit tests and lint pass; `docker compose config` accepts the compose file; `casc.yaml` parses; both shell scripts pass a syntax check; the deploy and rollback logic of `deploy.sh` was exercised with a stand-in for the `docker` command (first deploy, failed deploy with rollback, failed first deploy).
+## Not verified
 
-Not yet run: building the Jenkins image, starting Jenkins, loading `casc.yaml`, and executing the `Jenkinsfile`. Expect to fix small things on the first real run, for example a plugin that the configuration needs but the list lacks.
+- The `Jenkinsfile` has not been executed by Jenkins in CI. The job exists, but nothing presses "Build Now". Running it needs this project at the root of a repository, because the job reads `Jenkinsfile` from the root.
+- `scripts/deploy.sh` was exercised with a stand-in for the `docker` command (first deploy, failed deploy with rollback, failed first deploy), not against real containers.
+- The plugin list has no pinned versions, so two builds a month apart can produce different servers.

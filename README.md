@@ -1,19 +1,36 @@
-# DevOps Portfolio
+# DevOps portfolio
 
-Live site: https://caothanhnhan.github.io/devops-portfolio/
+Site: https://caothanhnhan.github.io/devops-portfolio/
 
-Eight hands-on DevOps projects by Cao Thanh Nhan. Each folder is self-contained and has its own README with how to run it and what it demonstrates.
+I am Cao Thanh Nhan, a DevOps engineer in Ho Chi Minh City. At work I operate on-premises platforms of a few hundred Ubuntu and Windows Server machines. Those systems are private, so this repository rebuilds the patterns I use there, plus a few I am learning, in a form anyone can read and run.
 
-| Folder | What it contains | Skills |
-|---|---|---|
-| [`01-cicd-k8s-webapp`](01-cicd-k8s-webapp) | Flask and PostgreSQL app, Dockerfile, GitHub Actions pipeline, Kubernetes manifests | Docker, Kubernetes, CI/CD |
-| [`02-terraform-aws-infra`](02-terraform-aws-infra) | VPC, EC2 and RDS on AWS with Terraform | Cloud, infrastructure as code |
-| [`03-monitoring-stack`](03-monitoring-stack) | Prometheus, Grafana, Alertmanager, alert rules, runbooks | Monitoring, incident response |
-| [`04-linux-db-ops-toolkit`](04-linux-db-ops-toolkit) | Bash scripts for PostgreSQL backup, restore testing and host health checks | Linux, Bash, database operations |
-| [`05-swarm-stack-deploy`](05-swarm-stack-deploy) | Three-service Docker Swarm stack with a one-command deploy script | Docker Swarm, on-premises deployment |
-| [`06-fleet-monitoring`](06-fleet-monitoring) | File-based Prometheus targets, alert rules, fleet dashboard, exporter installers for Ubuntu and Windows | Fleet monitoring, PowerShell |
-| [`07-jenkins-pipeline-as-code`](07-jenkins-pipeline-as-code) | Jenkins configured from code, Jenkinsfile with test, scan, push and deploy with rollback | Jenkins, pipeline as code |
-| [`08-keycloak-sso`](08-keycloak-sso) | Keycloak single sign-on for Grafana over OpenID Connect with role mapping | Keycloak, SSO |
-| [`website`](website) | The single-page portfolio site published with GitHub Pages | |
+## The projects
 
-The projects live together in this one repository, so the workflow files inside each project folder are examples and do not run here. Only the `pages` workflow at the repository root runs, and it publishes the `website` folder.
+| Folder | What it is | What its workflow proves | Status |
+|---|---|---|---|
+| [`01-cicd-k8s-webapp`](01-cicd-k8s-webapp) | Flask and PostgreSQL service with its delivery path to Kubernetes | Tests, image, release to a kind cluster, then a broken release that must roll back | [![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml) |
+| [`02-terraform-aws-infra`](02-terraform-aws-infra) | VPC, EC2 and private RDS on AWS | `fmt` and `validate` only. Never applied | [![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml) |
+| [`03-monitoring-stack`](03-monitoring-stack) | Prometheus, Alertmanager, Grafana, 8 alert rules, 4 runbooks | Stack starts, all targets up, rules loaded, dashboard provisioned | [![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml) |
+| [`04-linux-db-ops-toolkit`](04-linux-db-ops-toolkit) | Bash scripts for PostgreSQL backup, restore testing, health checks | Backup, restore into a scratch database, tampered backup refused | [![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml) |
+| [`05-swarm-stack-deploy`](05-swarm-stack-deploy) | Three-service Docker Swarm stack with one deploy script | Deploy, rolling update with zero failed requests, rollback | [![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml) |
+| [`06-fleet-monitoring`](06-fleet-monitoring) | Prometheus for a fleet of Linux and Windows hosts, 9 alert rules | Labels from file discovery, a host added without a restart | [![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml) |
+| [`07-jenkins-pipeline-as-code`](07-jenkins-pipeline-as-code) | Jenkins built from files, with a declarative pipeline | Jenkins starts from code, login works, the job exists | [![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml) |
+| [`08-keycloak-sso`](08-keycloak-sso) | Keycloak single sign-on for Grafana with role mapping | Realm import, setup script, login redirect with PKCE, role in the token | [![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml) |
+
+Projects 01 to 04 follow one small service, Deploy Log, from a commit to a cluster, with the infrastructure, monitoring and backups around it. 05 and 06 are generic rebuilds of things I do at work: Docker Swarm deployments and fleet monitoring. 07 and 08 are labs for tools I do not use at work yet.
+
+## How to read the badges
+
+Each project has a workflow in [`.github/workflows`](.github/workflows) that runs when that project changes. The workflows do more than lint. They start the stack on the GitHub runner and check what the README says it does: Prometheus targets must be up, a backup must restore, a rolling update must not drop a request, a broken Kubernetes release must roll back.
+
+Every project README ends with two sections, "What CI checks on every push" and "Not verified". The second one is the list of things I have not proven yet. Project 02 has the longest one.
+
+## Layout
+
+All eight projects share this repository so they can be read in one place. GitHub only runs workflows from the repository root, so the workflow files inside project folders (for example `01-cicd-k8s-webapp/.github/workflows/ci.yml`) are kept as the pipeline each project would have in its own repository. They do not run here.
+
+The `website` folder is the page linked above: one HTML file, published by the `pages` workflow.
+
+## Contact
+
+caothanhnhan.1107@gmail.com

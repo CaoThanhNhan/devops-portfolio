@@ -1,5 +1,7 @@
 # 05. Docker Swarm stack with one-command deploy
 
+[![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml)
+
 A small web service, PostgreSQL and pgAdmin deployed as a Docker Swarm stack. One script covers first deploy, update, rollback and deploying on a server with no internet access.
 
 I built this to practise a common on-premises pattern: a small web app running on servers that often cannot reach a registry. The code is written for this repository and contains nothing from an employer or client.
@@ -10,19 +12,20 @@ For one to five nodes and a handful of services, Swarm gives rolling updates, he
 
 ## Architecture
 
-```
-            :8080                    :8081
-              |                        |
-        +-----v-----+            +-----v-----+
-        |    app    |            |  pgadmin  |      network: public (overlay)
-        | 2 replicas|            +-----+-----+
-        +-----+-----+                  |
-              |                        |            network: backend (overlay, internal)
-              +----------+-------------+
-                         |
-                   +-----v-----+
-                   |    db     |   postgres:18, bind mount under DATA_DIR,
-                   +-----------+   no published port
+```mermaid
+flowchart TB
+  u(["clients"]) -->|":8080"| app
+  a(["admin"]) -->|":8081"| pga
+  subgraph pubnet ["overlay network: public"]
+    app["app, 2 replicas"]
+    pga["pgadmin"]
+  end
+  subgraph backnet ["overlay network: backend, internal"]
+    db[("db: postgres 18, no published port")]
+  end
+  app --> db
+  pga --> db
+  db --- data[/"bind mount under DATA_DIR"/]
 ```
 
 - The database has no published port and sits on an internal overlay network.
@@ -68,18 +71,30 @@ scp -r . user@server:/opt/swarm-demo         # includes images/
 | Port already allocated | Another service owns 8080 or 8081 | Ports come from the env file |
 | Service stuck at 0/1 with "no suitable node" | Placement constraint without a labelled node | `prepare_host` labels the data node |
 
-## Drills to run and write down
+## Drills
 
-1. Break the health check with `docker service update --health-cmd 'exit 1' demo_app` and watch Swarm roll back (`docker service inspect --format '{{.UpdateStatus.State}}' demo_app` ends at `rollback_completed`). Record how long it takes.
+1. Break the health check with `docker service update --health-cmd 'exit 1' demo_app` and watch Swarm roll back (`docker service inspect --format '{{.UpdateStatus.State}}' demo_app` ends at `rollback_completed`).
 2. Kill the app container with `docker kill` while running `while true; do curl -s -o /dev/null -w "%{http_code}\n" localhost:8080; sleep 0.2; done`. Count failed requests.
 3. Run `remove`, wait about 15 seconds for the overlay networks to go, then `deploy`, and confirm the rows in `items` are still there.
 
-## Results to record
+## What CI checks on every push
 
-- Time for a clean first deploy: [X] s
-- Failed requests during `update-app` with 2 replicas: [N]
-- Time from failed update to completed rollback: [X] s
+1. `shellcheck` passes on `deploy.sh`, and `node --check` on the app.
+2. `./deploy.sh deploy` runs on a single-node swarm on the runner: swarm init, data folders with the right owners, node label, image build, stack deploy, wait for 2 of 2 replicas.
+3. `/api/ready` returns 200, which means the app resolved `demo-db` and queried PostgreSQL over the internal overlay network.
+4. While `./deploy.sh update-app` rolls the service, a loop requests `/api/health` twice a second. The job fails if one request fails. The last run recorded 0 failed requests.
+5. `./deploy.sh rollback` completes and the service spec is back to `APP_VERSION=1`.
 
-## Not verified yet
+## Measured
 
-The scripts pass `bash -n` and the YAML parses. The stack has not been deployed from this repository by me yet; run the drills above before quoting numbers.
+| What | Value | Where from |
+|---|---|---|
+| First deploy, from `swarm init` to 2 of 2 replicas | about 20 s | CI, images already pulled for the build |
+| Failed requests during `update-app` with 2 replicas | 0 | CI, one request every 0.5 s |
+| Manual rollback until the service converged | about 70 s | CI, stop-first rollback of 2 tasks |
+
+## Not verified
+
+- More than one node. Placement constraints, the routing mesh across nodes and a node failure are untested.
+- `save-images` and `deploy-offline`.
+- Drill 1 above (a failing health check triggering the automatic rollback) and drill 3 (data surviving `remove` and `deploy`).

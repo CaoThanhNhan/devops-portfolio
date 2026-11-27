@@ -1,5 +1,7 @@
 # Deploy Log: CI/CD pipeline to Kubernetes
 
+[![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml)
+
 A small Flask and PostgreSQL service taken from source code to a running Kubernetes deployment by an automated pipeline. The application is deliberately simple. The delivery path around it is the point of the project.
 
 ## What it shows
@@ -15,15 +17,19 @@ A small Flask and PostgreSQL service taken from source code to a running Kuberne
 
 ## Architecture
 
-```
-developer -> git push -> GitHub Actions
-                           |- lint + unit tests
-                           |- docker build -> smoke test -> Trivy scan
-                           |- push ghcr.io/<owner>/<repo>:<sha>
-                           '- set image tag in kustomization -> kubectl apply -k -> rollout status -> (rollout undo on failure)
-
-Ingress (Traefik) -> Service -> Deployment deploylog (2 pods) -> StatefulSet postgres
-                                        '- /metrics <- Prometheus (project 03)
+```mermaid
+flowchart LR
+  dev["git push"] --> t["lint + unit tests"]
+  subgraph ci ["GitHub Actions"]
+    t --> b["docker build"] --> s["container smoke test"] --> v["Trivy scan"] --> p["push image tagged with the commit SHA"]
+    p --> d["kubectl apply -k, then rollout status"]
+    d -.->|"rollout fails"| u["rollout undo"]
+  end
+  d --> dep
+  subgraph k8s ["Kubernetes, namespace deploylog"]
+    ing["Ingress"] --> svc["Service"] --> dep["Deployment, 2 pods"] --> pg[("StatefulSet postgres")]
+  end
+  prom["Prometheus, project 03"] -.->|"scrapes /metrics"| dep
 ```
 
 ## Run it locally
@@ -80,16 +86,36 @@ curl -H 'Host: deploylog.localtest.me' http://localhost:8080/healthz
 - **Image tag is the commit SHA.** Every running pod can be traced to a commit, and rollback is a tag change.
 - **Unknown URL paths share one metric label.** This keeps scanners from creating unlimited time series.
 
-## Results to record
+## Two workflows, and which one runs here
 
-Fill these in after running the project yourself. They are the numbers interviewers ask about.
+This project lives in a repository with seven others, so there are two workflow files:
 
-- Final image size (`docker image ls`): [X] MB. For a before and after, first build a naive single-stage image on the full `python:3.12` base and note its size too.
-- Pipeline duration, cold cache versus warm cache: [X] min to [Y] min
-- Failed requests during a rolling update under load (`hey -z 60s`): [N]
+- [`.github/workflows/01-cicd-k8s-webapp.yml`](../.github/workflows/01-cicd-k8s-webapp.yml) at the repository root is the one that runs. It tests, builds, and then releases to a throwaway [kind](https://kind.sigs.k8s.io/) cluster inside the job.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) in this folder is the full pipeline with the Trivy gate, the push to GHCR and the deploy to a real cluster. GitHub only reads workflows from the repository root, so it does not run from here. It is what I would use if this project had its own repository and a cluster to deploy to.
 
-## Verification status
+## What CI checks on every push
 
-The application was run under gunicorn against SQLite and against PostgreSQL 16 (including a password with special characters and the start-up retry). The 9 unit tests and lint pass, and metric totals are consistent across scrapes. YAML files parse. The Docker build, the GitHub Actions workflow and the Kubernetes manifests have not yet been executed end to end, so test the failed-rollout path on k3d before describing it in an interview: release a good image, then one whose `/readyz` fails, and check `kubectl -n deploylog rollout history deployment/deploylog`.
+1. `ruff` and the 9 unit tests pass.
+2. The image builds, its configured user is uid 10001, and the container answers `/readyz`.
+3. `kubectl kustomize k8s` renders, and `kubeconform -strict` accepts every manifest.
+4. The manifests are applied to a kind cluster. PostgreSQL and both app pods become ready, and a `POST /api/deployments` followed by a `GET` returns the row.
+5. An image whose process never listens is released on purpose. `rollout status` must time out, the Deployment must still report 2 ready pods, and the service must still answer.
+6. `rollout undo` runs, the rollout completes, and the Deployment is back on the previous image.
 
-Before the first pipeline run, pin `aquasecurity/trivy-action` to the commit SHA of its current release. If the Trivy step reports HIGH or CRITICAL findings in the base image, rebuild on the newest `python:3.12-slim` and bump the versions in `app/requirements.txt`.
+Steps 5 and 6 are the reason for `maxUnavailable: 0`. Before this job existed that behaviour was a claim in this README; now a run fails if it stops being true.
+
+## Measured
+
+| What | Value | Where from |
+|---|---|---|
+| Image size | 223 MB | `docker image ls` in CI |
+| Lint, tests, build and smoke test | about 25 s | job `verify` on a GitHub-hosted runner |
+| Cluster, release, broken release, rollback | about 80 s | job `release-and-rollback` |
+
+223 MB is large for a service this small. Most of it is the `python:3.12-slim` base plus the PostgreSQL driver. I have not tried a distroless or Alpine base yet.
+
+## Not verified
+
+- The Trivy gate, the push to GHCR and the deploy job in `ci.yml` have never run. The action version in that file should be pinned to a commit SHA before the first run.
+- Nothing has been deployed to k3s or to a cluster that outlives a CI job, and the Ingress has no controller behind it in kind, so the route through Traefik is untested.
+- No load test. "No failed requests during a release" is checked with a single request, not under traffic.

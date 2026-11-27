@@ -1,5 +1,7 @@
 # Linux and database operations toolkit
 
+[![CI](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml/badge.svg)](https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml)
+
 Bash scripts for the routine jobs that keep a small server and its PostgreSQL database healthy: backups that are verified, restores that are tested, health checks and log cleanup. It builds on my background as a database developer, where data migration and integrity checks were daily work.
 
 ## What it shows
@@ -51,12 +53,27 @@ systemctl list-timers 'pg-*'
 - **Dry run by default** for anything that deletes.
 - **systemd timer instead of cron.** `Persistent=true` runs a missed job after downtime, and output goes to the journal (`journalctl -u pg-backup`).
 
-## Results to record
+## What CI checks on every push
 
-- Backup size and duration for a database of [X] GB: [Y] MB in [Z] seconds
-- Measured restore time: [X] seconds
-- Number of restore tests run: [N]
+1. `shellcheck` passes on all four scripts.
+2. A database with 1,000 rows is created on a PostgreSQL 16 service container and backed up with `pg_backup.sh`.
+3. `pg_restore_test.sh` verifies the checksum, restores the dump into a scratch database and counts the tables.
+4. No `restore_test_*` database is left behind afterwards.
+5. A few bytes are appended to the dump. The next restore test must refuse it because the checksum no longer matches.
+6. `healthcheck.sh` runs on the runner.
 
-## Verification status
+## What the first CI run taught me
 
-All four scripts were executed. Backup, pruning, checksum and restore test were run against a temporary PostgreSQL 16 instance, including the failure case of a missing database. The S3 upload path and the four systemd units have not been run yet.
+The restore failed the first time it ran in CI:
+
+```
+pg_restore: error: could not execute query: ERROR:  unrecognized configuration parameter "transaction_timeout"
+```
+
+The runner's `pg_dump` was from a newer major version than the PostgreSQL 16 server. A newer `pg_dump` writes `SET transaction_timeout = 0;` at the top of the archive, and a version 16 server does not know that setting. The backup step had reported success, so only the restore test showed the problem. The fix in CI is to run the scripts with client tools from the same major version as the server. On a real host the rule is the same: install the client package that matches the server, and do not trust a backup until it has been restored.
+
+## Not verified
+
+- The S3 upload path in `pg_backup.sh`.
+- The four systemd units. They have never been installed on a host.
+- Backup size and restore time for a database of realistic size. The CI database is 1,000 rows and restores in under a second, which says nothing about a 50 GB one.
