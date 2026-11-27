@@ -1,0 +1,93 @@
+// Build, test, scan, publish and deploy the Deploy Log service.
+// Everything runs through the Docker CLI, so the Jenkins server needs no language toolchain.
+pipeline {
+  agent any
+
+  options {
+    timestamps()
+    timeout(time: 20, unit: 'MINUTES')
+    disableConcurrentBuilds()                       // two deploys must never overlap
+    buildDiscarder(logRotator(numToKeepStr: '20'))  // keep the disk from filling with old builds
+  }
+
+  environment {
+    REGISTRY    = "${env.REGISTRY_HOST ?: 'localhost:5000'}"
+    IMAGE       = "${REGISTRY}/deploylog"
+    TAG         = "${env.GIT_COMMIT.take(7)}"
+    TEST_IMAGE  = "deploylog-test:${env.BUILD_NUMBER}"
+    TRIVY_IMAGE = "${env.TRIVY_IMAGE ?: 'aquasec/trivy:latest'}"
+  }
+
+  stages {
+    stage('Lint and unit tests') {
+      steps {
+        sh 'docker build --target test -t "$TEST_IMAGE" .'
+        // Run the tests in a named container so the JUnit report can be copied out afterwards.
+        sh '''
+          docker rm -f "ut-$BUILD_NUMBER" 2>/dev/null || true
+          docker run --name "ut-$BUILD_NUMBER" "$TEST_IMAGE"
+        '''
+      }
+      post {
+        always {
+          sh '''
+            docker cp "ut-$BUILD_NUMBER:/tmp/junit.xml" junit.xml 2>/dev/null || true
+            docker rm -f "ut-$BUILD_NUMBER" 2>/dev/null || true
+            docker rmi -f "$TEST_IMAGE" 2>/dev/null || true
+          '''
+          junit allowEmptyResults: true, testResults: 'junit.xml'
+        }
+      }
+    }
+
+    stage('Build image') {
+      steps {
+        sh 'docker build --target runtime --build-arg APP_VERSION="$TAG" -t "$IMAGE:$TAG" .'
+      }
+    }
+
+    stage('Smoke test') {
+      steps {
+        sh 'sh scripts/smoke_test.sh "$IMAGE:$TAG" "smoke-$BUILD_NUMBER"'
+      }
+    }
+
+    stage('Vulnerability scan') {
+      steps {
+        sh '''
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" \
+            image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE:$TAG"
+        '''
+      }
+    }
+
+    stage('Push') {
+      // GIT_BRANCH is "origin/main" in a plain pipeline job and "main" in a multibranch job.
+      when { expression { env.GIT_BRANCH ==~ /(origin\/)?main/ } }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'registry', usernameVariable: 'REG_USER', passwordVariable: 'REG_PASS')]) {
+          // Single quotes: the shell reads the secret, Groovy never interpolates it into the log.
+          sh '''
+            if [ "$REG_USER" != "none" ]; then
+              echo "$REG_PASS" | docker login "$REGISTRY" -u "$REG_USER" --password-stdin
+            fi
+            docker push "$IMAGE:$TAG"
+          '''
+        }
+      }
+    }
+
+    stage('Deploy to staging') {
+      when { expression { env.GIT_BRANCH ==~ /(origin\/)?main/ } }
+      steps {
+        sh 'sh scripts/deploy.sh "$IMAGE:$TAG"'
+      }
+    }
+  }
+
+  post {
+    success { echo "Released ${env.IMAGE}:${env.TAG}" }
+    failure { echo 'Pipeline failed. The staging container still runs the previous release.' }
+    cleanup { cleanWs() }
+  }
+}

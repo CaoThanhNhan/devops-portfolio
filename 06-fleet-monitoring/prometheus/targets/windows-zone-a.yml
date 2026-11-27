@@ -1,0 +1,5 @@
+# windows_exporter listens on 9182 by default.
+# - labels: { zone: a, role: web }
+#   targets: ["web-01.example.internal:9182"]
+# Delete the [] line below when you add the first host.
+[]

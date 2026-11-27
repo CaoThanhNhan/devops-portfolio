@@ -1,0 +1,67 @@
+groups:
+  - name: fleet
+    rules:
+      - alert: HostDown
+        expr: up{job=~"linux|windows"} == 0
+        for: 3m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.host }} ({{ $labels.zone }}/{{ $labels.role }}) is not answering scrapes"
+
+      - alert: ManyHostsDownInZone
+        expr: count by (zone) (up{job=~"linux|windows"} == 0) / count by (zone) (up{job=~"linux|windows"}) > 0.3
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "More than 30% of hosts in zone {{ $labels.zone }} are down: suspect network or power, not single machines"
+
+      - alert: LinuxDiskAlmostFull
+        expr: 100 * (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) > 85
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.host }} {{ $labels.mountpoint }} is {{ $value | printf \"%.0f\" }}% full"
+
+      - alert: LinuxFilesystemReadOnly
+        expr: node_filesystem_readonly{fstype=~"ext4|xfs"} == 1
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $labels.host }} {{ $labels.mountpoint }} went read-only (disk or filesystem error)"
+
+      - alert: WindowsDiskAlmostFull
+        expr: 100 * (1 - windows_logical_disk_free_bytes{volume=~"[A-Z]:"} / windows_logical_disk_size_bytes{volume=~"[A-Z]:"}) > 85
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.host }} drive {{ $labels.volume }} is {{ $value | printf \"%.0f\" }}% full"
+
+      - alert: LinuxHighCpu
+        expr: 100 * (1 - avg by (host, zone) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 90
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.host }} CPU above 90% for 15 minutes"
+
+      - alert: LinuxLowMemory
+        expr: 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 10
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.host }} has under 10% memory available"
+
+      # Clock drift breaks log correlation, TLS and database replication.
+      # Compare the host clock with the Prometheus server clock at scrape time.
+      - alert: LinuxClockDrift
+        expr: abs(node_time_seconds - timestamp(node_time_seconds)) > 30
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.host }} clock is {{ $value | printf \"%.0f\" }}s away from the monitoring server"
+
+      - alert: WindowsClockDrift
+        expr: abs(windows_time_current_timestamp_seconds - timestamp(windows_time_current_timestamp_seconds)) > 30
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.host }} clock is {{ $value | printf \"%.0f\" }}s away from the monitoring server"

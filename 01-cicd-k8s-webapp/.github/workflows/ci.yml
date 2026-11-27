@@ -1,0 +1,107 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements-dev.txt
+      - run: pip install -r app/requirements-dev.txt
+      - name: Lint
+        run: ruff check app
+      - name: Unit tests
+        run: pytest -q app
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        # Image names must be lowercase, so the repository name is lowercased here.
+        run: |
+          echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+          build-args: APP_VERSION=${{ steps.meta.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke test the container
+        run: |
+          docker run -d --name smoke -p 8000:8000 \
+            -e DATABASE_URL=sqlite:////tmp/smoke.db \
+            "$IMAGE:${{ steps.meta.outputs.tag }}"
+          for i in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:8000/readyz && exit 0
+            sleep 1
+          done
+          docker logs smoke
+          exit 1
+      - name: Scan image for HIGH and CRITICAL vulnerabilities
+        # Before the first run, pin this action to the full commit SHA of its current release.
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Push image
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE:${{ steps.meta.outputs.tag }}"
+
+  deploy:
+    # Runs only when the repository variable DEPLOY_ENABLED is "true"
+    # and the secret KUBECONFIG_B64 holds a base64 kubeconfig for the cluster.
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure kubectl
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          mkdir -p ~/.kube
+          echo "${{ secrets.KUBECONFIG_B64 }}" | base64 -d > ~/.kube/config
+          chmod 600 ~/.kube/config
+      - name: Point the manifests at this commit's image
+        run: |
+          sed -i \
+            -e "s|newName:.*|newName: $IMAGE|" \
+            -e "s|newTag:.*|newTag: ${{ needs.build.outputs.tag }}|" \
+            k8s/kustomization.yaml
+          grep -A3 '^images:' k8s/kustomization.yaml
+      - name: Release (one rollout of an exact image tag)
+        run: |
+          kubectl apply -k k8s
+          kubectl -n deploylog rollout status deployment/deploylog --timeout=180s
+      - name: Roll back on failure
+        if: failure()
+        # Returns to the previous revision, which is the last released SHA.
+        # On the very first release there is nothing to return to, so this is allowed to fail.
+        run: kubectl -n deploylog rollout undo deployment/deploylog || true

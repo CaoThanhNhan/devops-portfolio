@@ -1,0 +1,4 @@
+images/
+.env.swarm
+.git
+node_modules/

@@ -1,0 +1,6 @@
+# One block per group of machines. Labels become dashboard filters.
+- labels: { zone: a, role: demo }
+  targets:
+    - node-exporter:9100
+# - labels: { zone: a, role: clickhouse }
+#   targets: ["ch-01.example.internal:9100", "ch-02.example.internal:9100"]

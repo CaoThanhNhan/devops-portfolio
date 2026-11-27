@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - deployment.yaml
+  - ingress.yaml
+  - pdb.yaml
+
+# The one place that decides which image runs. CI rewrites newName and newTag
+# to the commit being released, so a release is a single rollout of an exact SHA.
+images:
+  - name: deploylog-app
+    newName: ghcr.io/caothanhnhan/01-cicd-k8s-webapp
+    newTag: CHANGE-ME

@@ -1,0 +1,18 @@
+# k3s ships Traefik as the default ingress controller.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: deploylog
+  namespace: deploylog
+spec:
+  rules:
+    - host: deploylog.localtest.me   # resolves to 127.0.0.1, handy for local clusters
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: deploylog
+                port:
+                  number: 80

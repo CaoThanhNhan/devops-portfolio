@@ -1,0 +1,12 @@
+[Unit]
+Description=Restore test of the latest deploylog backup
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=postgres
+Environment=BACKUP_DIR=/var/backups/postgres
+ExecStart=/opt/ops-toolkit/scripts/pg_restore_test.sh deploylog
+ProtectSystem=strict
+PrivateTmp=true
+NoNewPrivileges=true

@@ -1,0 +1,84 @@
+# docker stack deploy -c stack.yml demo   (use ./deploy.sh, it loads the env file first)
+services:
+  app:
+    image: ${APP_IMAGE:-swarm-demo:latest}
+    environment:
+      DB_HOST: demo-db
+      DB_USER: ${DB_USER:-app}
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.swarm}
+      DB_NAME: ${DB_NAME:-app}
+      APP_VERSION: ${APP_VERSION:-1}
+    ports:
+      - "${APP_PORT:-8080}:3000"
+    networks: [backend, public]
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      replicas: ${APP_REPLICAS:-2}
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+        monitor: 30s
+      rollback_config:
+        parallelism: 1
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${DB_USER:-app}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.swarm}
+      POSTGRES_DB: ${DB_NAME:-app}
+    volumes:
+      # PostgreSQL 18 images keep data under /var/lib/postgresql/<major>/docker,
+      # so the mount target is the parent directory, not .../data as in 17 and older.
+      - type: bind
+        source: ${DATA_DIR:?set DATA_DIR in .env.swarm}/postgres
+        target: /var/lib/postgresql
+      - type: bind
+        source: ./db/init.sql
+        target: /docker-entrypoint-initdb.d/init.sql
+        read_only: true
+    networks:
+      backend:
+        aliases: [demo-db]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      replicas: 1
+      placement:
+        constraints: ["node.labels.demo.data == true"]
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:?set PGADMIN_EMAIL in .env.swarm}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:?set PGADMIN_PASSWORD in .env.swarm}
+    ports:
+      - "${PGADMIN_PORT:-8081}:80"
+    volumes:
+      - type: bind
+        source: ${DATA_DIR:?set DATA_DIR in .env.swarm}/pgadmin
+        target: /var/lib/pgadmin
+    networks: [backend, public]
+    deploy:
+      replicas: 1
+      placement:
+        constraints: ["node.labels.demo.data == true"]
+
+networks:
+  public:
+    driver: overlay
+  backend:
+    driver: overlay
+    internal: true

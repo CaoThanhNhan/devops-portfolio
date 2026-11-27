@@ -1,0 +1,26 @@
+# Alerts are grouped so one incident produces one notification, not twenty.
+route:
+  receiver: default
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers: [severity="critical"]
+      receiver: default
+      repeat_interval: 1h
+
+# While a disk is already almost full, the "will fill in 24 hours" warning
+# for the same disk adds nothing, so it is muted.
+inhibit_rules:
+  - source_matchers: [alertname="DiskAlmostFull"]
+    target_matchers: [alertname="DiskWillFillIn24Hours"]
+    equal: [instance, mountpoint]
+
+receivers:
+  - name: default
+    # No destination is configured yet: alerts are visible in the Alertmanager UI only.
+    # Add a real one before relying on this stack. Example for a chat webhook relay:
+    # webhook_configs:
+    #   - url: http://your-relay:8080/alert
+    # Keep webhook URLs and tokens in a file outside git and reference them with url_file.

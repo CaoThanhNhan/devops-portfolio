@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cao Thanh Nhan · DevOps Engineer</title>
+<meta name="description" content="Portfolio of Cao Thanh Nhan, DevOps Engineer in Ho Chi Minh City: CI/CD, Kubernetes, Terraform on AWS, monitoring and database operations.">
+<style>
+  :root {
+    --bg: #0d1117; --panel: #151b23; --panel-2: #1b2330; --line: #2a3442;
+    --text: #e6edf3; --muted: #9aa7b4; --accent: #3fb6a8; --accent-2: #f0b35a;
+    --ok: #4cc38a; --fail: #f2706b; --run: #f0b35a;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  [data-theme="light"] {
+    --bg: #f7f8fa; --panel: #ffffff; --panel-2: #f0f3f6; --line: #d5dbe2;
+    --text: #17202a; --muted: #566270; --accent: #0f7f73; --accent-2: #a8650c;
+    --ok: #1a7f4e; --fail: #c0392b; --run: #a8650c;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+  header.bar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar .wrap { display: flex; align-items: center; gap: 18px; height: 56px; }
+  .brand { font-family: var(--mono); font-weight: 700; color: var(--text); }
+  .brand span { color: var(--accent); }
+  nav { margin-left: auto; display: flex; gap: 16px; align-items: center; }
+  nav a { color: var(--muted); font-size: 14px; }
+  nav a:hover { color: var(--text); text-decoration: none; }
+  .btn { font: inherit; font-size: 13px; cursor: pointer; border: 1px solid var(--line); background: var(--panel);
+    color: var(--text); padding: 5px 10px; border-radius: 6px; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #06231f; font-weight: 600; padding: 9px 16px; font-size: 15px; }
+  [data-theme="light"] .btn.primary { color: #fff; }
+  @media (max-width: 720px) { nav a { display: none; } }
+
+  .hero { padding-top: 72px; padding-bottom: 48px; }
+  .prompt { font-family: var(--mono); color: var(--accent); font-size: 14px; }
+  h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.1; margin: 10px 0 6px; letter-spacing: -0.02em; }
+  .role { font-size: clamp(18px, 3vw, 24px); color: var(--accent-2); margin: 0 0 18px; }
+  .lead { max-width: 680px; color: var(--muted); font-size: 18px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 40px; }
+  .fact { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .fact b { display: block; font-size: 15px; }
+  .fact span { color: var(--muted); font-size: 13px; }
+
+  section { padding: 48px 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 26px; margin: 0 0 6px; }
+  h2::before { content: "# "; color: var(--accent); font-family: var(--mono); }
+  .sub { color: var(--muted); margin: 0 0 24px; max-width: 700px; }
+
+  .term { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .term-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel-2); }
+  .term-head .title { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .term-head .spacer { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+  .term-head .btn { white-space: nowrap; }
+  .stages { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 14px 6px; }
+  .stage { flex: 1 1 110px; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 13px; background: var(--bg); transition: border-color .2s; }
+  .stage .name { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .stage .time { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); flex: none; }
+  .stage.run { border-color: var(--run); } .stage.run .dot { background: var(--run); animation: pulse 1s infinite; }
+  .stage.ok { border-color: var(--ok); } .stage.ok .dot { background: var(--ok); }
+  .stage.fail { border-color: var(--fail); } .stage.fail .dot { background: var(--fail); }
+  @keyframes pulse { 50% { opacity: .3; } }
+  pre.log { margin: 0; padding: 12px 14px 16px; font: 13px/1.55 var(--mono); color: var(--muted); height: 230px; overflow: auto; white-space: pre-wrap; }
+  .log .ok { color: var(--ok); } .log .fail { color: var(--fail); } .log .cmd { color: var(--text); }
+  .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; }
+  .card .num { font-family: var(--mono); color: var(--accent); font-size: 13px; }
+  .card h3 { margin: 4px 0 8px; font-size: 19px; }
+  .card p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+  .card ul { margin: 0 0 14px; padding-left: 18px; font-size: 14.5px; }
+  .card li { margin-bottom: 4px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+  .tag { font-family: var(--mono); font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); }
+  .card .links { margin-top: 14px; font-size: 14px; }
+
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .skill { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .skill b { display: block; margin-bottom: 4px; }
+  .skill span { color: var(--muted); font-size: 14.5px; }
+
+  .timeline { border-left: 2px solid var(--line); padding-left: 20px; margin-left: 6px; }
+  .tl { position: relative; margin-bottom: 22px; }
+  .tl::before { content: ""; position: absolute; left: -27px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
+  .tl .when { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .tl b { display: block; font-size: 17px; }
+  .tl p { margin: 4px 0 0; color: var(--muted); }
+
+  footer { padding: 36px 0 56px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .contact { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stage.run .dot { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">nhan<span>@</span>devops<span>:~$</span></a>
+    <nav>
+      <a href="#demo" data-i18n="nav_demo">Pipeline demo</a>
+      <a href="#projects" data-i18n="nav_projects">Projects</a>
+      <a href="#skills" data-i18n="nav_skills">Skills</a>
+      <a href="#background" data-i18n="nav_background">Background</a>
+      <a href="#contact" data-i18n="nav_contact">Contact</a>
+      <button class="btn" id="lang" title="Tiếng Việt / English">VI</button>
+      <button class="btn" id="theme" aria-label="Switch colour theme">☀</button>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div class="prompt">$ whoami</div>
+    <h1>Cao Thanh Nhan</h1>
+    <p class="role" data-i18n="role">DevOps Engineer · Ho Chi Minh City</p>
+    <p class="lead" data-i18n="lead">I operate on-premises platforms with hundreds of Linux and Windows servers: daily health checks, Prometheus and Grafana monitoring, backups and patch rounds. I started in database development and data migration, where a wrong step loses data, and I bring that care to operations.</p>
+    <div class="cta">
+      <a class="btn primary" href="#projects" data-i18n="cta_projects">See the projects</a>
+      <a class="btn" style="padding:9px 16px;font-size:15px" href="https://github.com/CaoThanhNhan" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn" style="padding:9px 16px;font-size:15px" href="#contact" data-i18n="cta_contact">Contact me</a>
+    </div>
+    <div class="facts">
+      <div class="fact"><b data-i18n="f1b">8 projects</b><span data-i18n="f1s">with code, README and runbooks</span></div>
+      <div class="fact"><b data-i18n="f2b">On-premises operations</b><span data-i18n="f2s">platforms of about 200 and 480 virtual machines</span></div>
+      <div class="fact"><b data-i18n="f3b">DXC Technology</b><span data-i18n="f3s">data migration and reporting, 2022–2023</span></div>
+      <div class="fact"><b data-i18n="f4b">Vietnamese · English</b><span data-i18n="f4s">working proficiency in English</span></div>
+    </div>
+  </div>
+
+  <section id="demo">
+    <div class="wrap">
+      <h2 data-i18n="demo_h">Pipeline demo</h2>
+      <p class="sub" data-i18n="demo_p">This replays the stages of the pipeline in project 01. Press Run for a clean release, or inject a failure to see the rollback path.</p>
+      <div class="term">
+        <div class="term-head">
+          <span class="title">.github/workflows/ci.yml</span>
+          <span class="spacer">
+            <button class="btn" id="run" data-i18n="run">▶ Run pipeline</button>
+            <button class="btn" id="runfail" data-i18n="runfail">Inject a failed rollout</button>
+          </span>
+        </div>
+        <div class="stages" id="stages"></div>
+        <pre class="log" id="log" aria-live="polite"></pre>
+      </div>
+      <p class="note" data-i18n="demo_note">This is a simulation that runs in your browser. The real workflow, manifests and tests are in the repository.</p>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <h2 data-i18n="proj_h">Projects</h2>
+      <p class="sub" data-i18n="proj_p">Projects 01 to 04 follow one service through its whole life. Projects 05 and 06 are clean rebuilds of patterns used on the platforms I operate. Projects 07 and 08 are personal labs for Jenkins and single sign-on.</p>
+      <div class="grid">
+        <article class="card">
+          <span class="num">01</span>
+          <h3 data-i18n="p1h">CI/CD pipeline to Kubernetes</h3>
+          <p data-i18n="p1p">A Flask and PostgreSQL service taken from a commit to a rolling update without manual steps.</p>
+          <ul>
+            <li data-i18n="p1a">Multi-stage image, non-root, read-only filesystem</li>
+            <li data-i18n="p1b">Lint, unit tests, container smoke test, Trivy scan</li>
+            <li data-i18n="p1c">Rolling update by commit SHA, with probes and rollback to the previous release</li>
+          </ul>
+          <div class="tags"><span class="tag">Docker</span><span class="tag">GitHub Actions</span><span class="tag">Kubernetes</span><span class="tag">Trivy</span><span class="tag">Python</span></div>
+          <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/01-cicd-k8s-webapp" target="_blank" rel="noopener" data-i18n="repo">Repository →</a></div>
+        </article>
+        <article class="card">
+          <span class="num">02</span>
+          <h3 data-i18n="p2h">AWS infrastructure with Terraform</h3>
+          <p data-i18n="p2p">Network, server and managed database defined as code, with the database unreachable from the internet.</p>
+          <ul>
+            <li data-i18n="p2a">VPC with public and private subnets in two zones</li>
+            <li data-i18n="p2b">RDS PostgreSQL reachable only from the app security group</li>
+            <li data-i18n="p2c">Password kept in Secrets Manager, never in code or state</li>
+          </ul>
+          <div class="tags"><span class="tag">Terraform</span><span class="tag">AWS VPC</span><span class="tag">EC2</span><span class="tag">RDS</span><span class="tag">IAM</span></div>
+          <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/02-terraform-aws-infra" target="_blank" rel="noopener" data-i18n="repo">Repository →</a></div>
+        </article>
+        <article class="card">
+          <span class="num">03</span>
+          <h3 data-i18n="p3h">Monitoring and alerting stack</h3>
+          <p data-i18n="p3p">A dashboard and alert rules stored as code, and every alert linked to a runbook.</p>
+          <ul>
+            <li data-i18n="p3a">Rate, errors and duration for the service, saturation for the host</li>
+            <li data-i18n="p3b">8 alert rules with grouping by incident</li>
+            <li data-i18n="p3c">4 runbooks and incident drills</li>
+          </ul>
+          <div class="tags"><span class="tag">Prometheus</span><span class="tag">Grafana</span><span class="tag">Alertmanager</span><span class="tag">PromQL</span></div>
+          <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/03-monitoring-stack" target="_blank" rel="noopener" data-i18n="repo">Repository →</a></div>
+        </article>
+        <article class="card">
+          <span class="num">04</span>
+          <h3 data-i18n="p4h">Linux and database operations toolkit</h3>
+          <p data-i18n="p4p">Bash scripts for the routine work that keeps a server and its database healthy.</p>
+          <ul>
+            <li data-i18n="p4a">Verified PostgreSQL backups with checksums and retention</li>
+            <li data-i18n="p4b">Weekly restore test that measures recovery time</li>
+            <li data-i18n="p4c">Health checks and log cleanup with a dry-run default</li>
+          </ul>
+          <div class="tags"><span class="tag">Bash</span><span class="tag">PostgreSQL</span><span class="tag">systemd</span><span class="tag">Linux</span></div>
+          <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/04-linux-db-ops-toolkit" target="_blank" rel="noopener" data-i18n="repo">Repository →</a></div>
+        </article>
+        <article class="card">
+          <span class="num">05</span>
+          <h3 data-i18n="p5h">Docker Swarm stack with one-command deploy</h3>
+          <p data-i18n="p5p">A web app, PostgreSQL and an admin tool deployed as one stack, including on servers with no internet access.</p>
+          <ul>
+            <li data-i18n="p5a">Start-first rolling updates with automatic rollback</li>
+            <li data-i18n="p5b">Database on an internal overlay network, no published port</li>
+            <li data-i18n="p5c">Offline deploy from image archives with checksum</li>
+          </ul>
+          <div class="tags"><span class="tag">Docker Swarm</span><span class="tag">Bash</span><span class="tag">PostgreSQL</span><span class="tag">Node.js</span></div>
+          <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/05-swarm-stack-deploy" target="_blank" rel="noopener" data-i18n="repo">Repository →</a></div>
+        </article>
+        <article class="card">
+          <span class="num">06</span>
+          <h3 data-i18n="p6h">Fleet monitoring for Linux and Windows</h3>
+          <p data-i18n="p6p">One view of a mixed fleet: who is down, which disks are filling, whose clock is wrong.</p>
+          <ul>
+            <li data-i18n="p6a">File-based discovery with zone and role labels</li>
+            <li data-i18n="p6b">9 alert rules, including clock drift and read-only disks</li>
+            <li data-i18n="p6c">Exporter install scripts for Ubuntu and Windows Server</li>
+          </ul>
+          <div class="tags"><span class="tag">Prometheus</span><span class="tag">Grafana</span><span class="tag">node_exporter</span><span class="tag">windows_exporter</span><span class="tag">PowerShell</span></div>
+          <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/06-fleet-monitoring" target="_blank" rel="noopener" data-i18n="repo">Repository →</a></div>
+        </article>
+        <article class="card">
+          <span class="num">07</span>
+          <h3 data-i18n="p7h">Jenkins pipeline as code</h3>
+          <p data-i18n="p7p">A Jenkins server rebuilt from files, with one pipeline that tests, scans, publishes and deploys.</p>
+          <ul>
+            <li data-i18n="p7a">Plugins, users, credentials and the job declared with Configuration as Code</li>
+            <li data-i18n="p7b">Declarative Jenkinsfile with test report and Trivy gate</li>
+            <li data-i18n="p7c">Deploy script that returns to the previous image on failure</li>
+          </ul>
+          <div class="tags"><span class="tag">Jenkins</span><span class="tag">JCasC</span><span class="tag">Job DSL</span><span class="tag">Docker</span><span class="tag">Trivy</span></div>
+          <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/07-jenkins-pipeline-as-code" target="_blank" rel="noopener" data-i18n="repo">Repository →</a></div>
+        </article>
+        <article class="card">
+          <span class="num">08</span>
+          <h3 data-i18n="p8h">Single sign-on with Keycloak</h3>
+          <p data-i18n="p8p">One login for internal tools: Keycloak signs users in to Grafana and decides their role.</p>
+          <ul>
+            <li data-i18n="p8a">OpenID Connect authorization code flow with PKCE</li>
+            <li data-i18n="p8b">Keycloak roles mapped to Grafana Admin, Editor and Viewer</li>
+            <li data-i18n="p8c">Realm as a file, with no secrets or passwords in Git</li>
+          </ul>
+          <div class="tags"><span class="tag">Keycloak</span><span class="tag">OIDC</span><span class="tag">Grafana</span><span class="tag">PostgreSQL</span></div>
+          <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/08-keycloak-sso" target="_blank" rel="noopener" data-i18n="repo">Repository →</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="wrap">
+      <h2 data-i18n="skills_h">Skills</h2>
+      <p class="sub" data-i18n="skills_p">Each line below is used in my current work, in one of the projects above, or in my earlier work at DXC.</p>
+      <div class="skills">
+        <div class="skill"><b data-i18n="s1b">Linux and scripting</b><span>Ubuntu, Windows Server, systemd, Bash, PowerShell, Python</span></div>
+        <div class="skill"><b data-i18n="s2b">Containers</b><span>Docker, Portainer, Docker Swarm, Kubernetes (k3s, personal project)</span></div>
+        <div class="skill"><b>CI/CD</b><span>GitHub Actions, Jenkins (personal project), Git, Trivy</span></div>
+        <div class="skill"><b data-i18n="s7b">Identity and access</b><span>Keycloak, OpenID Connect (personal project)</span></div>
+        <div class="skill"><b data-i18n="s4b">Cloud and IaC</b><span>AWS (VPC, EC2, RDS, IAM), Terraform</span></div>
+        <div class="skill"><b data-i18n="s5b">Monitoring</b><span>Prometheus, Grafana, node_exporter, windows_exporter, Alertmanager</span></div>
+        <div class="skill"><b data-i18n="s6b">Databases</b><span>MongoDB, ClickHouse, PostgreSQL, SQL Server, Oracle</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="background">
+    <div class="wrap">
+      <h2 data-i18n="bg_h">Background</h2>
+      <p class="sub" data-i18n="bg_p">Where the habits come from.</p>
+      <div class="timeline">
+        <div class="tl"><span class="when">08/2024 – now</span><b data-i18n="t0b">DevOps Engineer · on-premises command-centre platforms</b><p data-i18n="t0p">Daily operations and scheduled maintenance for two city-scale platforms: monitoring with Prometheus and Grafana, MongoDB backups, ClickHouse installation, security patching and OS upgrades.</p></div>
+        <div class="tl"><span class="when">06/2022 – 08/2023</span><b data-i18n="t1b">Associate Database Developer · DXC Technology</b><p data-i18n="t1p">SQL performance tuning and data migration with T-SQL and SSIS: extract, cleanse, validate, load, then verify the migrated data.</p></div>
+        <div class="tl"><span class="when">01/2023 – 08/2023</span><b data-i18n="t2b">Associate Data Analyst · DXC Technology</b><p data-i18n="t2p">Reports and dashboards in Sisense and Tableau for cross-functional teams.</p></div>
+        <div class="tl"><span class="when">2017 – 2021</span><b data-i18n="t3b">BSc in Information Systems · VNUHCM University of Science</b><p data-i18n="t3p">Ho Chi Minh City.</p></div>
+        <div class="tl"><span class="when">2022</span><b data-i18n="t4b">Google Data Analytics Professional Certificate</b><p></p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="contact">
+  <div class="wrap">
+    <h2 data-i18n="contact_h">Contact</h2>
+    <p class="sub" data-i18n="contact_p">I am looking for a DevOps, SRE or platform role in Ho Chi Minh City or remote.</p>
+    <div class="contact">
+      <a class="btn primary" href="mailto:caothanhnhan.1107@gmail.com">caothanhnhan.1107@gmail.com</a>
+      <a class="btn" style="padding:9px 16px;font-size:15px" href="https://github.com/CaoThanhNhan" target="_blank" rel="noopener">github.com/CaoThanhNhan</a>
+    </div>
+    <div>© <span id="year"></span> Cao Thanh Nhan · <span data-i18n="built">Static page, deployed with GitHub Pages from a workflow.</span></div>
+  </div>
+</footer>
+
+<script>
+const VI = {
+  nav_demo: "Demo pipeline", nav_projects: "Dự án", nav_skills: "Kỹ năng", nav_background: "Nền tảng", nav_contact: "Liên hệ",
+  role: "DevOps Engineer · TP. Hồ Chí Minh",
+  lead: "Tôi vận hành các nền tảng chạy tại chỗ với hàng trăm máy chủ Linux và Windows: kiểm tra hệ thống hằng ngày, giám sát bằng Prometheus và Grafana, sao lưu và các đợt vá lỗi. Tôi bắt đầu từ phát triển database và di trú dữ liệu, nơi một bước sai là mất dữ liệu, và mang sự cẩn thận đó vào vận hành.",
+  cta_projects: "Xem các dự án", cta_contact: "Liên hệ",
+  f1b: "8 dự án", f1s: "có mã nguồn, README và runbook",
+  f2b: "Vận hành tại chỗ", f2s: "nền tảng khoảng 200 và 480 máy ảo",
+  f3b: "DXC Technology", f3s: "di trú dữ liệu và báo cáo, 2022–2023",
+  f4b: "Tiếng Việt · Tiếng Anh", f4s: "tiếng Anh dùng được trong công việc",
+  demo_h: "Demo pipeline",
+  demo_p: "Phần này chạy lại các bước của pipeline trong dự án 01. Bấm Chạy để xem một lần phát hành suôn sẻ, hoặc tạo lỗi để xem đường rollback.",
+  run: "▶ Chạy pipeline", runfail: "Tạo lỗi khi rollout",
+  demo_note: "Đây là mô phỏng chạy trong trình duyệt. Workflow, manifest và test thật nằm trong repository.",
+  proj_h: "Dự án",
+  proj_p: "Dự án 01 đến 04 theo một dịch vụ suốt vòng đời. Dự án 05 và 06 là bản dựng lại sạch của các mô hình dùng trên nền tảng tôi vận hành. Dự án 07 và 08 là bài thực hành cá nhân về Jenkins và đăng nhập một lần.",
+  p1h: "Pipeline CI/CD lên Kubernetes",
+  p1p: "Một dịch vụ Flask và PostgreSQL đi từ commit tới rolling update mà không cần thao tác tay.",
+  p1a: "Image nhiều giai đoạn, không chạy bằng root, filesystem chỉ đọc",
+  p1b: "Lint, unit test, smoke test container, quét Trivy",
+  p1c: "Rolling update theo mã commit, có probe và quay về bản phát hành trước",
+  p2h: "Hạ tầng AWS bằng Terraform",
+  p2p: "Mạng, máy chủ và database được định nghĩa bằng code, database không thể truy cập từ internet.",
+  p2a: "VPC có subnet public và private ở hai vùng sẵn sàng",
+  p2b: "RDS PostgreSQL chỉ nhận kết nối từ security group của ứng dụng",
+  p2c: "Mật khẩu nằm trong Secrets Manager, không nằm trong code hay state",
+  p3h: "Hệ thống giám sát và cảnh báo",
+  p3p: "Dashboard và luật cảnh báo lưu dưới dạng code, mỗi cảnh báo gắn với một runbook.",
+  p3a: "Tần suất, lỗi và độ trễ của dịch vụ, mức bão hòa của máy chủ",
+  p3b: "8 luật cảnh báo, gom nhóm theo sự cố",
+  p3c: "4 runbook và các bài diễn tập sự cố",
+  p4h: "Bộ công cụ vận hành Linux và database",
+  p4p: "Các script Bash cho việc thường ngày giúp máy chủ và database khỏe mạnh.",
+  p4a: "Sao lưu PostgreSQL có kiểm tra, checksum và thời hạn lưu",
+  p4b: "Kiểm thử khôi phục hằng tuần, đo thời gian khôi phục",
+  p4c: "Kiểm tra sức khỏe và dọn log, mặc định chạy thử",
+  p5h: "Stack Docker Swarm triển khai bằng một lệnh",
+  p5p: "Ứng dụng web, PostgreSQL và công cụ quản trị triển khai thành một stack, kể cả trên máy chủ không có internet.",
+  p5a: "Rolling update kiểu start-first, tự động rollback",
+  p5b: "Database nằm trên mạng overlay nội bộ, không mở cổng",
+  p5c: "Triển khai offline từ file image có checksum",
+  p6h: "Giám sát đội máy Linux và Windows",
+  p6p: "Một màn hình cho cả đội máy: máy nào rớt, đĩa nào sắp đầy, đồng hồ máy nào lệch.",
+  p6a: "Khai báo máy bằng file, có nhãn vùng mạng và vai trò",
+  p6b: "9 luật cảnh báo, gồm lệch đồng hồ và đĩa chỉ đọc",
+  p6c: "Script cài exporter cho Ubuntu và Windows Server",
+  p7h: "Jenkins pipeline dưới dạng code",
+  p7p: "Máy chủ Jenkins dựng lại được từ file, với một pipeline kiểm thử, quét, phát hành và triển khai.",
+  p7a: "Plugin, người dùng, credential và job khai báo bằng Configuration as Code",
+  p7b: "Jenkinsfile dạng declarative, có báo cáo test và cổng chặn Trivy",
+  p7c: "Script triển khai tự quay về image trước khi lỗi",
+  p8h: "Đăng nhập một lần bằng Keycloak",
+  p8p: "Một lần đăng nhập cho các công cụ nội bộ: Keycloak xác thực người dùng vào Grafana và quyết định quyền của họ.",
+  p8a: "OpenID Connect, luồng authorization code có PKCE",
+  p8b: "Role của Keycloak ánh xạ sang Admin, Editor, Viewer của Grafana",
+  p8c: "Realm lưu thành file, không có secret hay mật khẩu trong Git",
+  s7b: "Định danh và phân quyền",
+  repo: "Repository →",
+  skills_h: "Kỹ năng",
+  skills_p: "Mỗi dòng dưới đây được dùng trong công việc hiện tại, trong một dự án ở trên, hoặc trong công việc trước đây của tôi tại DXC.",
+  s1b: "Linux và script", s2b: "Container", s4b: "Cloud và IaC", s5b: "Giám sát", s6b: "Database",
+  bg_h: "Nền tảng", bg_p: "Thói quen làm việc đến từ đâu.",
+  t0b: "DevOps Engineer · nền tảng trung tâm chỉ huy chạy tại chỗ",
+  t0p: "Vận hành hằng ngày và bảo trì định kỳ cho hai nền tảng cấp thành phố: giám sát bằng Prometheus và Grafana, sao lưu MongoDB, cài đặt ClickHouse, vá bảo mật và nâng cấp hệ điều hành.",
+  t1b: "Associate Database Developer · DXC Technology",
+  t1p: "Tối ưu hiệu năng SQL và di trú dữ liệu bằng T-SQL và SSIS: trích xuất, làm sạch, kiểm tra, nạp, rồi đối chiếu dữ liệu sau di trú.",
+  t2b: "Associate Data Analyst · DXC Technology",
+  t2p: "Báo cáo và dashboard trên Sisense và Tableau cho các nhóm liên chức năng.",
+  t3b: "Cử nhân Hệ thống thông tin · ĐH Khoa học Tự nhiên, ĐHQG-HCM",
+  t3p: "TP. Hồ Chí Minh.",
+  t4b: "Chứng chỉ Google Data Analytics Professional",
+  contact_h: "Liên hệ",
+  contact_p: "Tôi đang tìm vị trí DevOps, SRE hoặc platform tại TP. Hồ Chí Minh hoặc làm từ xa.",
+  built: "Trang tĩnh, triển khai lên GitHub Pages bằng workflow."
+};
+const EN = {};
+document.querySelectorAll("[data-i18n]").forEach(el => { EN[el.dataset.i18n] = el.textContent; });
+let lang = "en";
+function setLang(next) {
+  lang = next;
+  const dict = lang === "vi" ? VI : EN;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = dict[el.dataset.i18n] || EN[el.dataset.i18n]; });
+  document.documentElement.lang = lang;
+  document.getElementById("lang").textContent = lang === "vi" ? "EN" : "VI";
+  renderStages();
+  if (typeof hint === "function") hint();
+}
+document.getElementById("lang").onclick = () => setLang(lang === "en" ? "vi" : "en");
+
+const root = document.documentElement;
+root.dataset.theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+const themeBtn = document.getElementById("theme");
+function paintTheme() { themeBtn.textContent = root.dataset.theme === "dark" ? "☀" : "☾"; }
+themeBtn.onclick = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; paintTheme(); };
+paintTheme();
+document.getElementById("year").textContent = new Date().getFullYear();
+
+/* ---------- pipeline simulation ---------- */
+const STAGES = [
+  { id: "lint",   en: "Lint",        vi: "Lint",          ms: 700,
+    log: ["$ ruff check app", "All checks passed!"] },
+  { id: "test",   en: "Unit tests",  vi: "Unit test",     ms: 900,
+    log: ["$ pytest -q app", ".........", "9 passed"] },
+  { id: "build",  en: "Build image", vi: "Build image",   ms: 1300,
+    log: ["$ docker build -t ghcr.io/caothanhnhan/01-cicd-k8s-webapp:a1b2c3d .", "[builder] pip install -r requirements.txt", "[runtime] COPY --from=builder /opt/venv", "image built, user 10001 (non-root)"] },
+  { id: "smoke",  en: "Smoke test",  vi: "Smoke test",    ms: 800,
+    log: ["$ docker run -d -p 8000:8000 ...", "$ curl -fsS http://127.0.0.1:8000/readyz", '{"status":"ready"}'] },
+  { id: "scan",   en: "Trivy scan",  vi: "Quét Trivy",    ms: 1000,
+    log: ["$ trivy image --severity HIGH,CRITICAL --exit-code 1 ...", "HIGH: 0, CRITICAL: 0"] },
+  { id: "push",   en: "Push",        vi: "Push",          ms: 700,
+    log: ["$ docker push ghcr.io/caothanhnhan/01-cicd-k8s-webapp:a1b2c3d", "pushed"] },
+  { id: "deploy", en: "Rollout",     vi: "Rollout",       ms: 1500,
+    log: ["$ sed -i 's|newTag:.*|newTag: a1b2c3d|' k8s/kustomization.yaml && kubectl apply -k k8s", "$ kubectl -n deploylog rollout status deployment/deploylog --timeout=180s", "Waiting for rollout: 1 of 2 updated replicas are available...", 'deployment "deploylog" successfully rolled out'],
+    failLog: ["$ sed -i 's|newTag:.*|newTag: a1b2c3d|' k8s/kustomization.yaml && kubectl apply -k k8s", "$ kubectl -n deploylog rollout status deployment/deploylog --timeout=180s", "Waiting for rollout: 0 of 2 updated replicas are available...", "readiness probe failed: GET /readyz -> 503", "error: timed out waiting for the condition"] }
+];
+const stagesEl = document.getElementById("stages");
+const logEl = document.getElementById("log");
+let running = false;
+const state = {};
+
+function renderStages() {
+  stagesEl.innerHTML = "";
+  STAGES.forEach(s => {
+    const d = document.createElement("div");
+    d.className = "stage " + (state[s.id]?.cls || "");
+    d.innerHTML = '<div class="name"><span class="dot"></span><span></span></div><div class="time"></div>';
+    d.querySelector(".name span:last-child").textContent = s[lang];
+    d.querySelector(".time").textContent = state[s.id]?.time || "–";
+    stagesEl.appendChild(d);
+  });
+}
+function line(text, cls) {
+  const span = document.createElement("span");
+  if (cls) span.className = cls;
+  span.textContent = text + "\n";
+  logEl.appendChild(span);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const T = (en, vi) => (lang === "vi" ? vi : en);
+
+async function run(fail) {
+  if (running) return;
+  running = true;
+  logEl.textContent = "";
+  STAGES.forEach(s => delete state[s.id]);
+  renderStages();
+  const fast = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.2 : 1;
+  for (const s of STAGES) {
+    state[s.id] = { cls: "run", time: "…" };
+    renderStages();
+    const failing = fail && s.id === "deploy";
+    const lines = failing ? s.failLog : s.log;
+    for (const l of lines) {
+      await sleep((s.ms * fast) / lines.length);
+      line(l, l.startsWith("$") ? "cmd" : (failing && /fail|error/.test(l) ? "fail" : ""));
+    }
+    state[s.id] = { cls: failing ? "fail" : "ok", time: (s.ms / 100).toFixed(0) + "s" };
+    renderStages();
+    if (failing) {
+      line("$ kubectl -n deploylog rollout undo deployment/deploylog", "cmd");
+      await sleep(600 * fast);
+      line("deployment.apps/deploylog rolled back", "ok");
+      line(T("✔ Old pods kept serving the whole time (maxUnavailable: 0), and the Deployment is back on the previous release.",
+             "✔ Pod cũ vẫn phục vụ suốt quá trình (maxUnavailable: 0), Deployment đã quay về bản phát hành trước."), "ok");
+      running = false;
+      return;
+    }
+  }
+  line(T("✔ Released commit a1b2c3d with zero manual steps.", "✔ Đã phát hành commit a1b2c3d, không có thao tác tay nào."), "ok");
+  running = false;
+}
+document.getElementById("run").onclick = () => run(false);
+document.getElementById("runfail").onclick = () => run(true);
+renderStages();
+function hint() { if (!running && !Object.keys(state).length) { logEl.textContent = ""; line(T("# Press ▶ Run pipeline", "# Bấm ▶ Chạy pipeline"), ""); } }
+hint();
+</script>
+</body>
+</html>

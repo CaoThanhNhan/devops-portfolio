@@ -1,0 +1,16 @@
+[Unit]
+Description=PostgreSQL backup for deploylog
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=postgres
+Environment=BACKUP_DIR=/var/backups/postgres
+Environment=RETENTION_DAYS=7
+ExecStart=/opt/ops-toolkit/scripts/pg_backup.sh deploylog
+# Hardening: the job can write only to its backup directory.
+ProtectSystem=strict
+ReadWritePaths=/var/backups/postgres
+PrivateTmp=true
+NoNewPrivileges=true

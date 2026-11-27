@@ -1,0 +1,85 @@
+groups:
+  - name: service
+    rules:
+      - alert: ServiceDown
+        expr: up{job="deploylog"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Deploy Log is not answering scrapes"
+          runbook: "runbooks/service-down.md"
+
+      - alert: ReadinessProbeFailing
+        expr: probe_success{job="blackbox-http"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Readiness endpoint is failing for {{ $labels.instance }}"
+          runbook: "runbooks/service-down.md"
+
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="deploylog",status=~"5.."}[5m]))
+            /
+          sum(rate(http_requests_total{job="deploylog"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "More than 5% of requests are failing"
+          runbook: "runbooks/high-error-rate.md"
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="deploylog"}[5m]))
+          ) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "p95 latency is above 500 ms"
+          runbook: "runbooks/high-error-rate.md"
+
+  - name: host
+    rules:
+      - alert: DiskWillFillIn24Hours
+        expr: |
+          predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}[6h], 24 * 3600) < 0
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk {{ $labels.mountpoint }} is predicted to fill within 24 hours"
+          runbook: "runbooks/disk-full.md"
+
+      - alert: DiskAlmostFull
+        expr: |
+          node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"} < 0.10
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Less than 10% free on {{ $labels.mountpoint }}"
+          runbook: "runbooks/disk-full.md"
+
+      - alert: HighMemoryUsage
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Less than 10% memory available"
+          runbook: "runbooks/host-saturation.md"
+
+      - alert: HighCpuUsage
+        expr: 1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) > 0.9
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU usage above 90% for 15 minutes"
+          runbook: "runbooks/host-saturation.md"

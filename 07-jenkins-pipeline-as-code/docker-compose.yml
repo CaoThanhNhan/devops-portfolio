@@ -1,0 +1,36 @@
+# Jenkins configured from code, plus a local registry for the pipeline to push to.
+# Run: cp .env.example .env, edit it, then: docker compose up -d --build
+services:
+  jenkins:
+    build: ./jenkins
+    environment:
+      JENKINS_ADMIN_ID: ${JENKINS_ADMIN_ID:-admin}
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?set JENKINS_ADMIN_PASSWORD in .env}
+      PIPELINE_REPO_URL: ${PIPELINE_REPO_URL:?set PIPELINE_REPO_URL in .env}
+      REGISTRY_HOST: ${REGISTRY_HOST:-localhost:5000}
+      REGISTRY_USER: ${REGISTRY_USER:-none}
+      REGISTRY_PASSWORD: ${REGISTRY_PASSWORD:-none}
+      TRIVY_IMAGE: ${TRIVY_IMAGE:-aquasec/trivy:latest}
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      # The pipeline drives the host's Docker daemon. This is root-equivalent access to the host:
+      # acceptable on a practice machine, not on a shared server (see README, "Security notes").
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add:
+      - "${DOCKER_GID:?set DOCKER_GID in .env (getent group docker | cut -d: -f3)}"
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+  # The pipeline pushes through the host daemon, which reaches this registry at localhost:5000.
+  registry:
+    image: registry:2
+    volumes:
+      - registry-data:/var/lib/registry
+    ports:
+      - "127.0.0.1:5000:5000"
+    restart: unless-stopped
+
+volumes:
+  jenkins-home:
+  registry-data:

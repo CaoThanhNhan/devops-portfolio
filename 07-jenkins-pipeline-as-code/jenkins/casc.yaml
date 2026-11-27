@@ -1,0 +1,45 @@
+# Jenkins Configuration as Code: users, security and the pipeline job are declared here.
+# Values in ${...} come from environment variables set in docker-compose.yml.
+jenkins:
+  systemMessage: "Configured from code (jenkins/casc.yaml). Changes made in the UI are lost on rebuild."
+  numExecutors: 2
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              scope: GLOBAL
+              id: registry
+              description: "Container registry login used by the pipeline"
+              username: "${REGISTRY_USER}"
+              password: "${REGISTRY_PASSWORD}"
+
+jobs:
+  - script: >
+      pipelineJob('deploylog') {
+        description('Build, test, scan and deploy the Deploy Log service. Defined in jenkins/casc.yaml.')
+        triggers {
+          scm('H/5 * * * *')
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('${PIPELINE_REPO_URL}') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }
