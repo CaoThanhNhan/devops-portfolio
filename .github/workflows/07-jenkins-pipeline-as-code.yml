@@ -31,6 +31,20 @@ jobs:
         run: |
           docker build -t deploylog:ci .
           sh scripts/smoke_test.sh deploylog:ci smoke-ci
+      - name: Deploy script releases an image to the staging container
+        run: |
+          STAGING_PORT=8090 sh scripts/deploy.sh deploylog:ci
+          curl -fsS http://127.0.0.1:8090/readyz
+      - name: A release that never becomes ready is rolled back to the previous image
+        run: |
+          start=$SECONDS
+          if STAGING_PORT=8090 sh scripts/deploy.sh busybox:latest; then
+            echo "deploy.sh reported success for an image that cannot serve"; exit 1
+          fi
+          echo "failed release detected and rolled back in $((SECONDS - start)) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$(docker inspect --format '{{.Config.Image}}' deploylog-staging)" = "deploylog:ci"
+          curl -fsS http://127.0.0.1:8090/readyz
+          docker rm -f deploylog-staging
       - name: Build Jenkins and start it from code
         run: |
           sed -e "s|^JENKINS_ADMIN_PASSWORD=.*|JENKINS_ADMIN_PASSWORD=$(openssl rand -hex 12)|" \

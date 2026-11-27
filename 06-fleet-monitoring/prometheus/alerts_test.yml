@@ -1,0 +1,125 @@
+# Unit tests for alerts.yml. Run: promtool test rules alerts_test.yml
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  # One host of four goes down: HostDown after 3 minutes, and no zone alert at 25%.
+  - interval: 1m
+    input_series:
+      - series: 'up{job="linux", zone="a", role="db", host="db-01"}'
+        values: '1 1 0x10'
+      - series: 'up{job="linux", zone="a", role="db", host="db-02"}'
+        values: '1x12'
+      - series: 'up{job="linux", zone="a", role="app", host="app-01"}'
+        values: '1x12'
+      - series: 'up{job="windows", zone="a", role="app", host="win-01"}'
+        values: '1x12'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: HostDown
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: HostDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: linux
+              zone: a
+              role: db
+              host: db-01
+            exp_annotations:
+              summary: "db-01 (a/db) is not answering scrapes"
+      - eval_time: 6m
+        alertname: ManyHostsDownInZone
+        exp_alerts: []
+
+  # Half of a zone goes down at once: one zone alert, and the other zone stays quiet.
+  - interval: 1m
+    input_series:
+      - series: 'up{job="linux", zone="b", role="db", host="db-11"}'
+        values: '1 0x10'
+      - series: 'up{job="windows", zone="b", role="app", host="win-11"}'
+        values: '1 0x10'
+      - series: 'up{job="linux", zone="b", role="app", host="app-11"}'
+        values: '1x11'
+      - series: 'up{job="linux", zone="b", role="app", host="app-12"}'
+        values: '1x11'
+      - series: 'up{job="linux", zone="c", role="app", host="app-21"}'
+        values: '1x11'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: ManyHostsDownInZone
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              zone: b
+            exp_annotations:
+              summary: "More than 30% of hosts in zone b are down: suspect network or power, not single machines"
+
+  # A clock 100 seconds ahead fires after 5 minutes. A clock in step does not.
+  - interval: 1m
+    input_series:
+      - series: 'node_time_seconds{job="linux", zone="a", role="db", host="db-01"}'
+        values: '100+60x10'
+      - series: 'node_time_seconds{job="linux", zone="a", role="db", host="db-02"}'
+        values: '0+60x10'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: LinuxClockDrift
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: LinuxClockDrift
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: linux
+              zone: a
+              role: db
+              host: db-01
+            exp_annotations:
+              summary: "db-01 clock is 100s away from the monitoring server"
+
+  # A data disk that remounts read-only fires. A tmpfs that reports read-only is ignored.
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_readonly{job="linux", zone="a", role="db", host="db-01", fstype="ext4", mountpoint="/data"}'
+        values: '0 0 1x10'
+      - series: 'node_filesystem_readonly{job="linux", zone="a", role="db", host="db-01", fstype="tmpfs", mountpoint="/run/credentials"}'
+        values: '1x12'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: LinuxFilesystemReadOnly
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: linux
+              zone: a
+              role: db
+              host: db-01
+              fstype: ext4
+              mountpoint: /data
+            exp_annotations:
+              summary: "db-01 /data went read-only (disk or filesystem error)"
+
+  # A Windows drive at 90% for 15 minutes.
+  - interval: 1m
+    input_series:
+      - series: 'windows_logical_disk_free_bytes{job="windows", zone="a", role="app", host="win-01", volume="C:"}'
+        values: '10x20'
+      - series: 'windows_logical_disk_size_bytes{job="windows", zone="a", role="app", host="win-01", volume="C:"}'
+        values: '100x20'
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: WindowsDiskAlmostFull
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: windows
+              zone: a
+              role: app
+              host: win-01
+              volume: "C:"
+            exp_annotations:
+              summary: "win-01 drive C: is 90% full"

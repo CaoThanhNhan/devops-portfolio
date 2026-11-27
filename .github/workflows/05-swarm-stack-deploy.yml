@@ -49,6 +49,40 @@ jobs:
           ./deploy.sh rollback
           sleep 20
           docker service inspect demo_app --format '{{range .Spec.TaskTemplate.ContainerSpec.Env}}{{println .}}{{end}}' | grep -x 'APP_VERSION=1'
+      - name: An update whose health check fails is rolled back by Swarm itself
+        run: |
+          start=$SECONDS
+          docker service update --detach --health-cmd 'exit 1' --health-interval 5s --health-retries 2 --health-start-period 0s demo_app
+          for i in $(seq 1 60); do
+            state=$(docker service inspect demo_app --format '{{if .UpdateStatus}}{{.UpdateStatus.State}}{{end}}')
+            echo "update state: $state"
+            [ "$state" = "rollback_completed" ] && break
+            sleep 5
+          done
+          echo "automatic rollback completed in $((SECONDS - start)) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$state" = "rollback_completed" ]
+          curl -fsS http://127.0.0.1:8080/api/ready
+      - name: Write a row, then export the images for a server without internet
+        run: |
+          db=$(docker ps -q -f name=demo_db)
+          docker exec "$db" psql -U app -d app -c "insert into items (name) values ('written before the stack was removed')"
+          curl -fsS http://127.0.0.1:8080/api/ready | jq -e '.db.items == 3'
+          ./deploy.sh save-images
+          ls -lh images/
+      - name: Remove the stack and delete the images, as on a fresh offline server
+        run: |
+          ./deploy.sh remove
+          for i in $(seq 1 30); do [ -z "$(docker ps -q -f name=demo_)" ] && break; sleep 2; done
+          sleep 15
+          docker image rm -f "$(grep '^APP_IMAGE=' .env.swarm | cut -d= -f2)" postgres:18-alpine dpage/pgadmin4:9
+      - name: Deploy from the archive only, and find the row still there
+        run: |
+          ./deploy.sh deploy-offline
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/api/ready && break
+            sleep 3
+          done
+          curl -fsS http://127.0.0.1:8080/api/ready | jq -e '.db.items == 3'
       - name: State on failure
         if: failure()
         run: |

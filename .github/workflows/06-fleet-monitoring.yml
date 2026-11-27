@@ -25,6 +25,10 @@ jobs:
         run: |
           docker run --rm -v "$PWD/prometheus:/etc/prometheus:ro" --entrypoint promtool \
             prom/prometheus:v3.1.0 check config /etc/prometheus/prometheus.yml
+      - name: Unit tests for the alert rules
+        run: |
+          docker run --rm -v "$PWD/prometheus:/etc/prometheus:ro" -w /etc/prometheus --entrypoint promtool \
+            prom/prometheus:v3.1.0 test rules alerts_test.yml
       - name: PowerShell script parses
         shell: pwsh
         run: |
@@ -34,7 +38,15 @@ jobs:
       - name: Start the stack
         run: |
           cp .env.example .env
-          docker compose up -d
+          cat > "$RUNNER_TEMP/anon.yml" <<'YML'
+          # CI only: lets the screenshot step open the dashboard without a login.
+          services:
+            grafana:
+              environment:
+                GF_AUTH_ANONYMOUS_ENABLED: "true"
+                GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+          YML
+          docker compose -f docker-compose.yml -f "$RUNNER_TEMP/anon.yml" up -d
       - name: The file-discovered host is up and carries its zone, role and host labels
         run: |
           q='up{job="linux",zone="a",role="demo",host="node-exporter"}'
@@ -58,6 +70,18 @@ jobs:
         run: |
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/api/health && break; sleep 2; done
           curl -fsS -u admin:change-me 'http://127.0.0.1:3000/api/search?type=dash-db' | jq -e 'length >= 1'
+      - name: Let a few scrapes arrive
+        run: sleep 75
+      - name: Screenshot the dashboard as the runner sees it
+        run: |
+          google-chrome --headless=new --no-sandbox --hide-scrollbars --window-size=1500,1100 \
+            --virtual-time-budget=30000 --screenshot="$RUNNER_TEMP/dashboard-fleet.png" \
+            'http://127.0.0.1:3000/d/fleet-summary?kiosk&theme=light&from=now-5m&to=now' 2>/dev/null
+          ls -l "$RUNNER_TEMP/dashboard-fleet.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-fleet
+          path: ${{ runner.temp }}/dashboard-fleet.png
       - name: Logs on failure
         if: failure()
         run: docker compose logs --tail 80

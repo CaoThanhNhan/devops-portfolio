@@ -24,4 +24,6 @@ jobs:
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false -input=false
       - run: terraform validate
+      - name: Tests against a mocked AWS provider
+        run: terraform test
       - run: bash -n user_data.sh
