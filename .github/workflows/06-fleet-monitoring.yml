@@ -1,0 +1,63 @@
+name: 06 fleet-monitoring
+
+on:
+  push:
+    branches: [main]
+    paths: ["06-fleet-monitoring/**", ".github/workflows/06-fleet-monitoring.yml"]
+  pull_request:
+    paths: ["06-fleet-monitoring/**", ".github/workflows/06-fleet-monitoring.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: 06-fleet-monitoring
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck scripts/install_node_exporter.sh
+      - name: Check Prometheus config and the alert rules
+        run: |
+          docker run --rm -v "$PWD/prometheus:/etc/prometheus:ro" --entrypoint promtool \
+            prom/prometheus:v3.1.0 check config /etc/prometheus/prometheus.yml
+      - name: PowerShell script parses
+        shell: pwsh
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/scripts/Install-WindowsExporter.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors.Count) { $errors; exit 1 }
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          docker compose up -d
+      - name: The file-discovered host is up and carries its zone, role and host labels
+        run: |
+          q='up{job="linux",zone="a",role="demo",host="node-exporter"}'
+          for i in $(seq 1 30); do
+            v=$(curl -fsS --get http://127.0.0.1:9090/api/v1/query --data-urlencode "query=$q" | jq -r '.data.result[0].value[1] // 0')
+            echo "up = $v"
+            [ "$v" = "1" ] && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: A host added to the target file appears without a restart
+        run: |
+          printf -- '- labels: { zone: b, role: ci }\n  targets: ["prometheus:9090"]\n' > prometheus/targets/linux-zone-b.yml
+          for i in $(seq 1 30); do
+            n=$(curl -fsS --get http://127.0.0.1:9090/api/v1/query --data-urlencode 'query=count(up{zone="b"})' | jq -r '.data.result[0].value[1] // 0')
+            [ "$n" = "1" ] && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Grafana is healthy and the dashboard is provisioned
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/api/health && break; sleep 2; done
+          curl -fsS -u admin:change-me 'http://127.0.0.1:3000/api/search?type=dash-db' | jq -e 'length >= 1'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 80

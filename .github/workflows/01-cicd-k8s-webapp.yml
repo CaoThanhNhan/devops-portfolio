@@ -1,0 +1,47 @@
+name: 01 cicd-k8s-webapp
+
+on:
+  push:
+    branches: [main]
+    paths: ["01-cicd-k8s-webapp/**", ".github/workflows/01-cicd-k8s-webapp.yml"]
+  pull_request:
+    paths: ["01-cicd-k8s-webapp/**", ".github/workflows/01-cicd-k8s-webapp.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: 01-cicd-k8s-webapp
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r app/requirements-dev.txt
+      - name: Lint
+        run: ruff check app
+      - name: Unit tests
+        run: pytest -q app
+      - name: Build image
+        run: docker build -t deploylog:ci --build-arg APP_VERSION="${GITHUB_SHA::7}" .
+      - name: Smoke test the container
+        run: |
+          docker run -d --name smoke -p 8000:8000 -e DATABASE_URL=sqlite:////tmp/smoke.db deploylog:ci
+          for i in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:8000/readyz && exit 0
+            sleep 1
+          done
+          docker logs smoke
+          exit 1
+      - name: Image runs as a non-root user
+        run: test "$(docker inspect -f '{{.Config.User}}' deploylog:ci)" = "10001"
+      - name: Render the manifests and validate them against the Kubernetes schemas
+        run: kubectl kustomize k8s | docker run --rm -i ghcr.io/yannh/kubeconform:latest -strict -summary -
+      - name: Image size
+        run: docker image ls deploylog:ci --format '{{.Size}}' | tee -a "$GITHUB_STEP_SUMMARY"

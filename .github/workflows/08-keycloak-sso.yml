@@ -1,0 +1,55 @@
+name: 08 keycloak-sso
+
+on:
+  push:
+    branches: [main]
+    paths: ["08-keycloak-sso/**", ".github/workflows/08-keycloak-sso.yml"]
+  pull_request:
+    paths: ["08-keycloak-sso/**", ".github/workflows/08-keycloak-sso.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: 08-keycloak-sso
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck scripts/*.sh
+      - name: The realm file holds no secret and no user
+        run: |
+          jq -e '(.users // []) | length == 0' keycloak/realm-demo.json
+          ! grep -qiE '"(secret|password|value)"\s*:' keycloak/realm-demo.json
+      - name: Start Keycloak, its database and Grafana
+        run: |
+          cp .env.example .env
+          while grep -q '=change-me' .env; do sed -i "0,/=change-me/s//=$(openssl rand -hex 12)/" .env; done
+          docker compose up -d
+      - name: Set the client secret and create the demo users
+        run: sh scripts/bootstrap.sh
+      - name: Running bootstrap again changes nothing
+        run: sh scripts/bootstrap.sh | grep -c 'already exists' | grep -qx 3
+      - name: Discovery, redirect and PKCE checks
+        run: |
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:3000/api/health >/dev/null && break; sleep 3; done
+          sh scripts/check_sso.sh
+      - name: A user with a Grafana role gets a token that carries it
+        run: |
+          . ./.env
+          # Lab only: allow password grant on the client for this check, clear the forced password change, then ask for a token.
+          kc() { docker compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@"; }
+          id=$(kc get clients -r demo -q clientId=grafana --fields id --format csv --noquotes | tr -d '\r')
+          kc update "clients/$id" -r demo -s directAccessGrantsEnabled=true
+          kc set-password -r demo --username alice --new-password "$DEMO_USER_PASSWORD"
+          token=$(curl -fsS http://127.0.0.1:8080/realms/demo/protocol/openid-connect/token \
+            -d grant_type=password -d client_id=grafana --data-urlencode "client_secret=$GRAFANA_OAUTH_SECRET" \
+            -d username=alice --data-urlencode "password=$DEMO_USER_PASSWORD" -d scope=openid | jq -r .access_token)
+          curl -fsS -H "Authorization: Bearer $token" http://127.0.0.1:8080/realms/demo/protocol/openid-connect/userinfo | jq -e '.roles | index("grafana-admin")'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 120

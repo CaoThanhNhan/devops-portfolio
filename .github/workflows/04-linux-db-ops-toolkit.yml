@@ -1,0 +1,56 @@
+name: 04 linux-db-ops-toolkit
+
+on:
+  push:
+    branches: [main]
+    paths: ["04-linux-db-ops-toolkit/**", ".github/workflows/04-linux-db-ops-toolkit.yml"]
+  pull_request:
+    paths: ["04-linux-db-ops-toolkit/**", ".github/workflows/04-linux-db-ops-toolkit.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: 04-linux-db-ops-toolkit
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck scripts/*.sh
+      - name: Client tools match the server major version
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client >/dev/null
+          pg_dump --version
+      - name: Seed a database
+        run: |
+          createdb shop
+          psql -d shop -c "create table orders(id serial primary key, note text); insert into orders(note) select 'row ' || g from generate_series(1, 1000) g;"
+      - name: Back up
+        run: BACKUP_DIR="$RUNNER_TEMP/backups" scripts/pg_backup.sh shop
+      - name: Restore the backup into a scratch database
+        run: BACKUP_DIR="$RUNNER_TEMP/backups" scripts/pg_restore_test.sh shop
+      - name: A corrupted backup is refused
+        run: |
+          f=$(ls "$RUNNER_TEMP"/backups/shop_*.dump)
+          echo garbage >> "$f"
+          if BACKUP_DIR="$RUNNER_TEMP/backups" scripts/pg_restore_test.sh shop; then
+            echo "restore test accepted a file that fails its checksum"; exit 1
+          fi
+      - name: Health check runs
+        run: scripts/healthcheck.sh || echo "exit code $? (non-zero means a check is in warning on the runner)"

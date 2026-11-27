@@ -1,0 +1,57 @@
+name: 05 swarm-stack-deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ["05-swarm-stack-deploy/**", ".github/workflows/05-swarm-stack-deploy.yml"]
+  pull_request:
+    paths: ["05-swarm-stack-deploy/**", ".github/workflows/05-swarm-stack-deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: 05-swarm-stack-deploy
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck deploy.sh
+      - run: node --check app/server.js
+      - name: Deploy the stack on a single-node swarm
+        run: |
+          sed -e "s|^DATA_DIR=.*|DATA_DIR=$RUNNER_TEMP/swarm-demo|" \
+              -e "s|change-me-too|$(openssl rand -hex 12)|" \
+              -e "s|change-me|$(openssl rand -hex 12)|" .env.swarm.example > .env.swarm
+          ./deploy.sh deploy
+      - name: App answers and reaches the database through the overlay network
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8080/api/ready && exit 0
+            sleep 3
+          done
+          ./deploy.sh status
+          exit 1
+      - name: Rolling update keeps the service answering
+        run: |
+          ( while true; do curl -fsS -o /dev/null http://127.0.0.1:8080/api/health || echo FAIL >> "$RUNNER_TEMP/probe.log"; sleep 0.5; done ) &
+          probe=$!
+          APP_VERSION=2 ./deploy.sh update-app
+          kill $probe
+          echo "failed probes during the update: $(grep -c FAIL "$RUNNER_TEMP/probe.log" 2>/dev/null || echo 0)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test ! -s "$RUNNER_TEMP/probe.log"
+      - name: Rollback returns to the previous spec
+        run: |
+          ./deploy.sh rollback
+          sleep 20
+          docker service inspect demo_app --format '{{range .Spec.TaskTemplate.ContainerSpec.Env}}{{println .}}{{end}}' | grep -x 'APP_VERSION=1'
+      - name: State on failure
+        if: failure()
+        run: |
+          ./deploy.sh status || true
+          docker service logs --tail 50 demo_app || true
+          docker service logs --tail 50 demo_db || true

@@ -1,0 +1,57 @@
+name: 07 jenkins-pipeline-as-code
+
+on:
+  push:
+    branches: [main]
+    paths: ["07-jenkins-pipeline-as-code/**", ".github/workflows/07-jenkins-pipeline-as-code.yml"]
+  pull_request:
+    paths: ["07-jenkins-pipeline-as-code/**", ".github/workflows/07-jenkins-pipeline-as-code.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: 07-jenkins-pipeline-as-code
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r app/requirements-dev.txt
+      - run: ruff check app
+      - run: pytest -q app
+      - run: shellcheck scripts/*.sh
+      - name: Build the app image and run the pipeline's smoke test against it
+        run: |
+          docker build -t deploylog:ci .
+          sh scripts/smoke_test.sh deploylog:ci smoke-ci
+      - name: Build Jenkins and start it from code
+        run: |
+          sed -e "s|^JENKINS_ADMIN_PASSWORD=.*|JENKINS_ADMIN_PASSWORD=$(openssl rand -hex 12)|" \
+              -e "s|^DOCKER_GID=.*|DOCKER_GID=$(getent group docker | cut -d: -f3)|" \
+              -e "s|^PIPELINE_REPO_URL=.*|PIPELINE_REPO_URL=https://github.com/${GITHUB_REPOSITORY}.git|" \
+              .env.example > .env
+          docker compose up -d --build
+      - name: Jenkins comes up with no setup wizard, the admin login works and the job exists
+        run: |
+          . ./.env
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -u "$JENKINS_ADMIN_ID:$JENKINS_ADMIN_PASSWORD" http://127.0.0.1:8080/job/deploylog/api/json || true)
+            echo "job endpoint: $code"
+            [ "$code" = "200" ] && break
+            sleep 5
+          done
+          [ "$code" = "200" ]
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/api/json)" = "403"
+          curl -fsS -u "$JENKINS_ADMIN_ID:$JENKINS_ADMIN_PASSWORD" http://127.0.0.1:8080/job/deploylog/api/json | jq -r '.description'
+      - name: Jenkins can reach the Docker daemon
+        run: docker compose exec -T jenkins docker version --format '{{.Server.Version}}'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 120

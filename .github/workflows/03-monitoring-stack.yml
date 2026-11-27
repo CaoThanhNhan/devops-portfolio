@@ -1,0 +1,58 @@
+name: 03 monitoring-stack
+
+on:
+  push:
+    branches: [main]
+    paths: ["03-monitoring-stack/**", ".github/workflows/03-monitoring-stack.yml"]
+  pull_request:
+    paths: ["03-monitoring-stack/**", ".github/workflows/03-monitoring-stack.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: 03-monitoring-stack
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Prometheus config and alert rules
+        run: |
+          docker run --rm -v "$PWD/prometheus:/etc/prometheus:ro" --entrypoint promtool \
+            prom/prometheus:v3.0.1 check config /etc/prometheus/prometheus.yml
+      - name: Check Alertmanager config
+        run: |
+          docker run --rm -v "$PWD/alertmanager:/etc/alertmanager:ro" --entrypoint amtool \
+            prom/alertmanager:v0.27.0 check-config /etc/alertmanager/alertmanager.yml
+      - name: Build the monitored service from project 01
+        run: docker build -t deploylog:local ../01-cicd-k8s-webapp
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          docker compose up -d
+      - name: Every scrape target is up
+        run: |
+          for i in $(seq 1 30); do
+            up=$(curl -fsS 'http://127.0.0.1:9090/api/v1/query?query=count(up==1)' | jq -r '.data.result[0].value[1] // 0')
+            probe=$(curl -fsS 'http://127.0.0.1:9090/api/v1/query?query=probe_success' | jq -r '.data.result[0].value[1] // 0')
+            echo "targets up: $up, readiness probe: $probe"
+            if [ "$up" = "4" ] && [ "$probe" = "1" ]; then exit 0; fi
+            sleep 5
+          done
+          curl -s http://127.0.0.1:9090/api/v1/targets | jq '.data.activeTargets[] | {job: .labels.job, health, lastError}'
+          exit 1
+      - name: Rules are loaded and Prometheus sees Alertmanager
+        run: |
+          curl -fsS http://127.0.0.1:9090/api/v1/rules | jq -e '[.data.groups[].rules[]] | length > 0'
+          curl -fsS http://127.0.0.1:9090/api/v1/alertmanagers | jq -e '.data.activeAlertmanagers | length == 1'
+      - name: Grafana is healthy and the dashboard is provisioned
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/api/health && break; sleep 2; done
+          curl -fsS -u admin:change-me 'http://127.0.0.1:3000/api/search?type=dash-db' | jq -e 'length >= 1'
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail 80

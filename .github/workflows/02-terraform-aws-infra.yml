@@ -1,0 +1,27 @@
+name: 02 terraform-aws-infra
+
+on:
+  push:
+    branches: [main]
+    paths: ["02-terraform-aws-infra/**", ".github/workflows/02-terraform-aws-infra.yml"]
+  pull_request:
+    paths: ["02-terraform-aws-infra/**", ".github/workflows/02-terraform-aws-infra.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: 02-terraform-aws-infra
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      - run: bash -n user_data.sh
