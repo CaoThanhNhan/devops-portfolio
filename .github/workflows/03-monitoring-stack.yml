@@ -92,7 +92,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/dashboard.png
           git commit -m "03-monitoring-stack: refresh the dashboard screenshot from CI" || exit 0
-          git push
+          # Another workflow may have pushed to main while this job ran.
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
       - name: Stop the service and time how long ServiceDown takes to fire and reach Alertmanager
         run: |
           docker compose stop app

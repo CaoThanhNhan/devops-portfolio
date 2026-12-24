@@ -49,3 +49,11 @@ pg_restore: error: could not execute query: ERROR:  unrecognized configuration p
 **Cause:** the rollback configuration stops a task before it starts the replacement, one task at a time, and waits for each health check.
 
 **Changed:** nothing yet. It is recorded in the project's "Measured" table. A start-first rollback order would be faster, and I have not tested what it does to the database connections during the switch.
+
+## 6. Two manual runs racing to push a screenshot
+
+**Seen:** on 24 December 2026 all eight workflows were started by hand at the same moment. `06-fleet-monitoring` passed every check and then failed at its last step with `! [rejected] main -> main (fetch first)`.
+
+**Cause:** the workflows of projects 03 and 06 both commit a fresh dashboard screenshot on a manual run. Project 03 pushed first, so the checkout in the other job was one commit behind.
+
+**Changed:** the step now rebases on `main` before it pushes, and tries up to three times.

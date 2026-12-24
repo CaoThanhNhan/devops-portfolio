@@ -93,7 +93,12 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/dashboard.png
           git commit -m "06-fleet-monitoring: refresh the dashboard screenshot from CI" || exit 0
-          git push
+          # Another workflow may have pushed to main while this job ran.
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1
       - name: Logs on failure
         if: failure()
         run: docker compose logs --tail 80
