@@ -70,6 +70,37 @@
   .proj .links a { margin-right: 16px; }
   .stack { font: 13px var(--mono); color: var(--muted); margin-top: 8px; }
 
+  .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0 14px; }
+  .pcard { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 4px 8px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); text-decoration: none; }
+  .pcard:hover, .pcard:focus-visible { border-color: var(--muted); background: var(--chip); }
+  .pcard .n { font: 13px var(--mono); color: var(--muted); }
+  .pcard b { flex: 1 0 100%; font: 700 17px/1.3 var(--serif); margin-top: 2px; }
+  .pcard .pl { flex: 1 0 100%; font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .pcard img { height: 18px; margin-top: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 26px; font-size: 14px; color: var(--muted); }
+  .lg::before { display: inline-block; width: 1.3em; font-family: var(--mono); }
+  .lg.brk::before, .flow li.brk::before { content: "\2715"; color: var(--gap); }
+  .lg.ok::before, .flow li.ok::before { content: "\2713"; color: var(--ok); }
+  .lg.skip::before, .flow li.skip::before { content: "\25CB"; color: var(--muted); }
+  .proj { scroll-margin-top: 12px; }
+  .stat { display: flex; align-items: baseline; gap: 16px; margin: 16px 0 14px; }
+  .stat b { font: 700 32px/1 var(--serif); white-space: nowrap; }
+  .stat span { color: var(--muted); font-size: 15px; line-height: 1.45; max-width: 46ch; }
+  .flow { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 0; margin: 0 0 14px; padding: 0; font-size: 14px; }
+  .flow li { position: relative; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; margin-right: 24px; line-height: 1.45; }
+  .flow li:not(:last-child)::after { content: "\2192"; position: absolute; right: -19px; top: 3px; color: var(--muted); }
+  .flow li::before { font-family: var(--mono); margin-right: 6px; }
+  .flow li.brk { border-color: var(--gap); color: var(--gap); }
+  .flow li.ok { border-color: var(--ok); }
+  .flow li.skip { border-style: dashed; color: var(--muted); }
+  .flow code, .stat code { font-size: .93em; }
+  .gapline { font-size: 16px; margin: 0 0 8px; }
+  .gapline .gl { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--gap); margin-right: 8px; }
+  details.more { font-size: 16px; margin: 0 0 6px; }
+  details.more summary { cursor: pointer; color: var(--link); font-size: 15px; }
+  details.more .chk { margin: 8px 0 4px; } details.more ul { margin: 0; padding-left: 18px; }
+  .tryh { font: 700 20px/1.3 var(--serif); margin: 34px 0 6px; }
+
   .proj figure { margin: 14px 0 4px; }
   .proj figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; display: block; }
   .proj figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
@@ -94,10 +125,10 @@
 
   @media (max-width: 560px) {
     body { font-size: 16px; } h1 { font-size: 34px; }
-    .proj dl { grid-template-columns: 1fr; gap: 2px; } .proj dt { margin-top: 8px; }
+    .pgrid { grid-template-columns: 1fr; } .stat { flex-direction: column; gap: 6px; } .stat b { font-size: 28px; }
     th { width: 110px; }
   }
-  @media print { .top, .switch, figure { display: none; } body { background: #fff; color: #000; font-size: 11pt; } .page { max-width: none; padding: 0; } a { color: #000; } .proj, .notes li, tr { break-inside: avoid; } pre { border: 1px solid #ccc; } }
+  @media print { .top, .switch, figure, .pgrid { display: none; } body { background: #fff; color: #000; font-size: 11pt; } .page { max-width: none; padding: 0; } a { color: #000; } .proj, .notes li, tr { break-inside: avoid; } pre { border: 1px solid #ccc; } }
 </style>
 </head>
 <body>
@@ -154,156 +185,247 @@
 
   <section id="projects">
     <h2 data-i18n="proj_h">Projects</h2>
-    <p class="sub" data-i18n="proj_p">Each badge is live. It shows the last run of a workflow that builds the project and starts it on a GitHub runner, then checks the behaviour the README describes. Under each project I also list what that workflow does not prove.</p>
+    <p class="sub" data-i18n="proj_p">Eight projects. Each has a workflow that starts it on a GitHub runner, breaks something on purpose where that makes sense, and fails unless the project recovers. Every badge is live. Under each project I also say what its workflow does not prove.</p>
+    <div class="pgrid">
+      <a class="pcard" href="#p01"><span class="n">01</span> <span class="tag" data-i18n="tag_own">Personal project</span>
+        <b data-i18n="p1h">CI/CD pipeline to Kubernetes</b><span class="pl" data-i18n="ix1">A broken release that does not take the service down</span>
+        <img alt="" loading="lazy" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml/badge.svg"></a>
+      <a class="pcard" href="#p02"><span class="n">02</span> <span class="tag" data-i18n="tag_never">Never applied</span>
+        <b data-i18n="p2h">AWS infrastructure with Terraform</b><span class="pl" data-i18n="ix2">Six security properties tested without touching AWS</span>
+        <img alt="" loading="lazy" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml/badge.svg"></a>
+      <a class="pcard" href="#p03"><span class="n">03</span> <span class="tag" data-i18n="tag_own">Personal project</span>
+        <b data-i18n="p3h">Monitoring and alerting stack</b><span class="pl" data-i18n="ix3">An alert fired on purpose and timed end to end</span>
+        <img alt="" loading="lazy" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml/badge.svg"></a>
+      <a class="pcard" href="#p04"><span class="n">04</span> <span class="tag" data-i18n="tag_own">Personal project</span>
+        <b data-i18n="p4h">Linux and database operations toolkit</b><span class="pl" data-i18n="ix4">Backups that are restored to prove they work</span>
+        <img alt="" loading="lazy" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml/badge.svg"></a>
+      <a class="pcard" href="#p05"><span class="n">05</span> <span class="tag" data-i18n="tag_work">Pattern from work</span>
+        <b data-i18n="p5h">Docker Swarm stack with one-command deploy</b><span class="pl" data-i18n="ix5">A rolling update with zero failed requests</span>
+        <img alt="" loading="lazy" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml/badge.svg"></a>
+      <a class="pcard" href="#p06"><span class="n">06</span> <span class="tag" data-i18n="tag_work">Pattern from work</span>
+        <b data-i18n="p6h">Fleet monitoring for Linux and Windows</b><span class="pl" data-i18n="ix6">One Prometheus for a fleet of Linux and Windows hosts</span>
+        <img alt="" loading="lazy" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml/badge.svg"></a>
+      <a class="pcard" href="#p07"><span class="n">07</span> <span class="tag" data-i18n="tag_lab">Lab</span>
+        <b data-i18n="p7h">Jenkins pipeline as code</b><span class="pl" data-i18n="ix7">Jenkins rebuilt from files, with a rollback that is tested</span>
+        <img alt="" loading="lazy" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml/badge.svg"></a>
+      <a class="pcard" href="#p08"><span class="n">08</span> <span class="tag" data-i18n="tag_lab">Lab</span>
+        <b data-i18n="p8h">Single sign-on with Keycloak</b><span class="pl" data-i18n="ix8">Single sign-on for Grafana, with roles decided in Keycloak</span>
+        <img alt="" loading="lazy" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml/badge.svg"></a>
+    </div>
+    <p class="legend"><span class="lg brk" data-i18n="lg1">broken on purpose</span><span class="lg ok" data-i18n="lg2">must hold, or the run fails</span><span class="lg skip" data-i18n="lg3">not run yet</span></p>
+
+    <article class="proj" id="p01">
+      <header><span class="n">01</span><h3 data-i18n="p1h">CI/CD pipeline to Kubernetes</h3><span class="tag" data-i18n="tag_own">Personal project</span>
+        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml" target="_blank" rel="noopener"><img alt="CI status, project 01" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml/badge.svg"></a></header>
+      <p data-i18n="p1p">A small Flask and PostgreSQL service, and the delivery path around it: image, tests, release, rollback.</p>
+      <div class="stat"><b data-i18n="s1n">2 of 2</b><span data-i18n="s1c">old pods still serving while a broken release is live</span></div>
+      <ol class="flow" aria-label="Workflow steps">
+          <li data-i18n="fl1_0">Lint, 9 unit tests</li>
+          <li data-i18n="fl1_1">Build the image</li>
+          <li data-i18n="fl1_2">Release to a kind cluster</li>
+          <li class="brk" data-i18n="fl1_3">Release a broken image</li>
+          <li class="ok" data-i18n="fl1_4">Old pods keep serving</li>
+          <li class="ok" data-i18n="fl1_5"><code>rollout undo</code> restores the previous image</li>
+      </ol>
+      <p class="gapline"><span class="gl" data-i18n="notchecked">Not proven</span> <span data-i18n="p1g">Pushing to a registry and deploying to a long-lived cluster. That pipeline is in the folder, but it needs a cluster and a secret I have not set up.</span></p>
+      <details class="more"><summary data-i18n="more">What the workflow checks, in full</summary>
+        <div class="chk"><ul>
+          <li data-i18n="p1a">Lint and 9 unit tests; the image builds, runs as a non-root user and answers its readiness check.</li>
+          <li data-i18n="p1b">The manifests are released to a throwaway kind cluster with PostgreSQL, and the service writes a row.</li>
+          <li data-i18n="p1c">A broken image is then released on purpose. Both old pods keep serving, and <code>rollout undo</code> returns to the previous image.</li>
+        </ul></div>
+      </details>
+      
+      <div class="stack">Docker · GitHub Actions · Kubernetes · kustomize · Python</div>
+      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/01-cicd-k8s-webapp" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
+    </article>
+
+    <article class="proj" id="p02">
+      <header><span class="n">02</span><h3 data-i18n="p2h">AWS infrastructure with Terraform</h3><span class="tag" data-i18n="tag_never">Never applied</span>
+        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml" target="_blank" rel="noopener"><img alt="CI status, project 02" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml/badge.svg"></a></header>
+      <p data-i18n="p2p">A VPC, one application server and a private RDS PostgreSQL, with the database password generated and held by AWS.</p>
+      <div class="stat"><b>6</b><span data-i18n="s2c">tests against a mocked provider. Nothing has been created in AWS</span></div>
+      <ol class="flow" aria-label="Workflow steps">
+          <li data-i18n="fl2_0"><code>terraform fmt</code></li>
+          <li data-i18n="fl2_1"><code>terraform validate</code></li>
+          <li class="ok" data-i18n="fl2_2">Database is private and encrypted</li>
+          <li class="ok" data-i18n="fl2_3">Only the app security group reaches it</li>
+          <li class="ok" data-i18n="fl2_4">SSH open to the world is rejected</li>
+          <li class="skip" data-i18n="fl2_5"><code>terraform apply</code>: not run</li>
+      </ol>
+      <p class="gapline"><span class="gl" data-i18n="notchecked">Not proven</span> <span data-i18n="p2g">It has never been applied to an AWS account. This is the least proven project here, and I say so in its README.</span></p>
+      <details class="more"><summary data-i18n="more">What the workflow checks, in full</summary>
+        <div class="chk" data-i18n="p2a">Formatting, <code>terraform validate</code>, and six <code>terraform test</code> runs against a mocked AWS provider: the database is private and accepts only the app security group, SSH open to the world is rejected.</div>
+      </details>
+      
+      <div class="stack">Terraform · AWS VPC · EC2 · RDS · IAM</div>
+      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/02-terraform-aws-infra" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
+    </article>
+
+    <article class="proj" id="p03">
+      <header><span class="n">03</span><h3 data-i18n="p3h">Monitoring and alerting stack</h3><span class="tag" data-i18n="tag_own">Personal project</span>
+        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml" target="_blank" rel="noopener"><img alt="CI status, project 03" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml/badge.svg"></a></header>
+      <p data-i18n="p3p">Prometheus, Alertmanager and Grafana around the service from project 01, with 8 alert rules and a runbook for each kind of alert.</p>
+      <div class="stat"><b data-i18n="s3n">88 s</b><span data-i18n="s3c">from stopping the service to the alert, in one run</span></div>
+      <ol class="flow" aria-label="Workflow steps">
+          <li data-i18n="fl3_0">Check config and rules</li>
+          <li data-i18n="fl3_1">Start the stack</li>
+          <li data-i18n="fl3_2">All 4 targets up</li>
+          <li class="brk" data-i18n="fl3_3">Stop the service</li>
+          <li class="ok" data-i18n="fl3_4"><code>ServiceDown</code> reaches Alertmanager</li>
+          <li class="ok" data-i18n="fl3_5">Restart, the alert clears</li>
+      </ol>
+      <p class="gapline"><span class="gl" data-i18n="notchecked">Not proven</span> <span data-i18n="p3g">The error-spike and disk-filling drills are still manual. No notification channel is configured.</span></p>
+      <details class="more"><summary data-i18n="more">What the workflow checks, in full</summary>
+        <div class="chk"><ul>
+          <li data-i18n="p3a"><code>promtool</code> and <code>amtool</code> accept the configuration and the rules.</li>
+          <li data-i18n="p3b">The stack starts, all four scrape targets are up and the outside-in readiness probe succeeds.</li>
+          <li data-i18n="p3c">The service is stopped on purpose. <code>ServiceDown</code> fired after 88 seconds in one run, reached Alertmanager, and cleared after a restart.</li>
+        </ul></div>
+      </details>
+      <figure><a href="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/03-monitoring-stack/docs/dashboard.png" target="_blank" rel="noopener"><img loading="lazy" alt="Grafana dashboard for the Deploy Log service" src="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/03-monitoring-stack/docs/dashboard.png"></a><figcaption data-i18n="p3f">The dashboard as the CI job saw it, after about 100 seconds of generated traffic. Screenshot taken by the workflow itself.</figcaption></figure>
+      <div class="stack">Prometheus · PromQL · Alertmanager · Grafana · blackbox exporter</div>
+      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/03-monitoring-stack" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
+    </article>
+
+    <article class="proj" id="p04">
+      <header><span class="n">04</span><h3 data-i18n="p4h">Linux and database operations toolkit</h3><span class="tag" data-i18n="tag_own">Personal project</span>
+        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml" target="_blank" rel="noopener"><img alt="CI status, project 04" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml/badge.svg"></a></header>
+      <p data-i18n="p4p">Bash scripts for PostgreSQL backup, a restore test that proves the backup works, host health checks and log cleanup.</p>
+      <div class="stat"><b data-i18n="s4n">Run 1: red</b><span data-i18n="s4c">The backup had succeeded and could not be restored. That is why the restore test exists</span></div>
+      <ol class="flow" aria-label="Workflow steps">
+          <li data-i18n="fl4_0">Seed a database</li>
+          <li data-i18n="fl4_1">Back up</li>
+          <li class="ok" data-i18n="fl4_2">Restore into a scratch database</li>
+          <li class="brk" data-i18n="fl4_3">Tamper with the backup</li>
+          <li class="ok" data-i18n="fl4_4">Restore is refused</li>
+      </ol>
+      <p class="gapline"><span class="gl" data-i18n="notchecked">Not proven</span> <span data-i18n="p4g">The S3 upload path and the four systemd units.</span></p>
+      <details class="more"><summary data-i18n="more">What the workflow checks, in full</summary>
+        <div class="chk"><ul>
+          <li data-i18n="p4a">A database is backed up and restored into a scratch database, which is dropped afterwards.</li>
+          <li data-i18n="p4b">A backup that was tampered with is refused because its checksum no longer matches.</li>
+          <li data-i18n="p4c">The first run failed: a newer <code>pg_dump</code> wrote a setting PostgreSQL 16 rejects on restore. The scripts now run with client tools of the server's version.</li>
+        </ul></div>
+      </details>
+      
+      <div class="stack">Bash · PostgreSQL · systemd · shellcheck</div>
+      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/04-linux-db-ops-toolkit" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
+    </article>
+
+    <article class="proj" id="p05">
+      <header><span class="n">05</span><h3 data-i18n="p5h">Docker Swarm stack with one-command deploy</h3><span class="tag" data-i18n="tag_work">Pattern from work</span>
+        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener"><img alt="CI status, project 05" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml/badge.svg"></a></header>
+      <p data-i18n="p5p">A web app, PostgreSQL and pgAdmin as one stack, with a script for deploy, update, rollback and deploying without internet access. My team runs Swarm, so this is the pattern closest to my daily work.</p>
+      <div class="stat"><b>0</b><span data-i18n="s5c">failed requests during a rolling update, probed twice a second</span></div>
+      <ol class="flow" aria-label="Workflow steps">
+          <li data-i18n="fl5_0">Deploy the stack</li>
+          <li class="ok" data-i18n="fl5_1">Rolling update, 0 failed requests</li>
+          <li class="brk" data-i18n="fl5_2">Update with a failing health check</li>
+          <li class="ok" data-i18n="fl5_3">Swarm rolls back by itself</li>
+          <li data-i18n="fl5_4">Export the images, delete them</li>
+          <li class="ok" data-i18n="fl5_5">Redeploy offline, the data is still there</li>
+      </ol>
+      <p class="gapline"><span class="gl" data-i18n="notchecked">Not proven</span> <span data-i18n="p5g">More than one node, and copying the archive to a second machine that really has no internet.</span></p>
+      <details class="more"><summary data-i18n="more">What the workflow checks, in full</summary>
+        <div class="chk"><ul>
+          <li data-i18n="p5a">The stack is deployed on a single-node swarm, and the app reaches the database over the internal overlay network.</li>
+          <li data-i18n="p5b">During a rolling update the service is probed twice a second, and the job fails on a single failed request.</li>
+          <li data-i18n="p5c">A failing health check makes Swarm roll back by itself, in 30 seconds in one run.</li>
+          <li data-i18n="p5d">The images are exported, deleted from the host and the stack is redeployed from the archive alone. A row written before is still there.</li>
+        </ul></div>
+      </details>
+      
+      <div class="stack">Docker Swarm · Bash · PostgreSQL · Node.js</div>
+      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/05-swarm-stack-deploy" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
+    </article>
+
+    <article class="proj" id="p06">
+      <header><span class="n">06</span><h3 data-i18n="p6h">Fleet monitoring for Linux and Windows</h3><span class="tag" data-i18n="tag_work">Pattern from work</span>
+        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml" target="_blank" rel="noopener"><img alt="CI status, project 06" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml/badge.svg"></a></header>
+      <p data-i18n="p6p">Monitoring for a fleet of hosts rather than one application: who is down, which disks are filling, whose clock is wrong. A generic rebuild of what I set up at work.</p>
+      <div class="stat"><b>9</b><span data-i18n="s6c">alert rules. Unit tests cover a host down, a zone outage, clock drift and a read-only disk</span></div>
+      <ol class="flow" aria-label="Workflow steps">
+          <li data-i18n="fl6_0">Check config</li>
+          <li class="ok" data-i18n="fl6_1">Unit-test the alert rules</li>
+          <li data-i18n="fl6_2">Start the stack</li>
+          <li class="ok" data-i18n="fl6_3">Host carries zone, role and host labels</li>
+          <li class="ok" data-i18n="fl6_4">Add a host, no restart needed</li>
+          <li class="skip" data-i18n="fl6_5">Real Windows host: not run</li>
+      </ol>
+      <p class="gapline"><span class="gl" data-i18n="notchecked">Not proven</span> <span data-i18n="p6g">The two exporter install scripts have not been run from this repository, and the Windows rules have had no real Windows host to scrape.</span></p>
+      <details class="more"><summary data-i18n="more">What the workflow checks, in full</summary>
+        <div class="chk"><ul>
+          <li data-i18n="p6a">Unit tests feed made-up series to the alert rules: one host down, half a zone down, a clock 100 seconds off, a disk that turns read-only.</li>
+          <li data-i18n="p6b">A host declared in a target file comes up with its zone, role and host labels.</li>
+          <li data-i18n="p6c">A host added to a target file appears in Prometheus without a restart.</li>
+        </ul></div>
+      </details>
+      <figure><a href="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/06-fleet-monitoring/docs/dashboard.png" target="_blank" rel="noopener"><img loading="lazy" alt="Grafana fleet summary dashboard" src="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/06-fleet-monitoring/docs/dashboard.png"></a><figcaption data-i18n="p6f">The fleet dashboard on a CI runner, screenshot taken by the workflow itself. The Windows panels are empty because CI has no Windows host.</figcaption></figure>
+      <div class="stack">Prometheus · Grafana · node_exporter · windows_exporter · PowerShell</div>
+      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/06-fleet-monitoring" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
+    </article>
+
+    <article class="proj" id="p07">
+      <header><span class="n">07</span><h3 data-i18n="p7h">Jenkins pipeline as code</h3><span class="tag" data-i18n="tag_lab">Lab</span>
+        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml" target="_blank" rel="noopener"><img alt="CI status, project 07" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml/badge.svg"></a></header>
+      <p data-i18n="p7p">A Jenkins server rebuilt from files: plugins, user, credential and the pipeline job. A lab, because I do not use Jenkins at work.</p>
+      <div class="stat"><b data-i18n="s7n">34 s</b><span data-i18n="s7c">for the deploy script to notice a bad image and put the previous one back</span></div>
+      <ol class="flow" aria-label="Workflow steps">
+          <li data-i18n="fl7_0">Smoke-test the image</li>
+          <li data-i18n="fl7_1">Deploy to staging</li>
+          <li class="brk" data-i18n="fl7_2">Release an image that never gets ready</li>
+          <li class="ok" data-i18n="fl7_3">Previous image is back</li>
+          <li class="ok" data-i18n="fl7_4">Jenkins starts from code, the job exists</li>
+          <li class="skip" data-i18n="fl7_5">Jenkinsfile inside Jenkins: not run</li>
+      </ol>
+      <p class="gapline"><span class="gl" data-i18n="notchecked">Not proven</span> <span data-i18n="p7g">The Jenkinsfile has not been run inside Jenkins by CI. The job exists, but nothing starts a build.</span></p>
+      <details class="more"><summary data-i18n="more">What the workflow checks, in full</summary>
+        <div class="chk"><ul>
+          <li data-i18n="p7a">The Jenkins image builds and starts with no setup wizard.</li>
+          <li data-i18n="p7b">The admin login works, anonymous access is refused, and the job declared in the configuration file exists.</li>
+          <li data-i18n="p7c">The deploy script releases a good image, then one that cannot serve. It must report failure and put the previous image back, which took 34 seconds.</li>
+        </ul></div>
+      </details>
+      
+      <div class="stack">Jenkins · Configuration as Code · Job DSL · Docker</div>
+      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/07-jenkins-pipeline-as-code" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
+    </article>
+
+    <article class="proj" id="p08">
+      <header><span class="n">08</span><h3 data-i18n="p8h">Single sign-on with Keycloak</h3><span class="tag" data-i18n="tag_lab">Lab</span>
+        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml" target="_blank" rel="noopener"><img alt="CI status, project 08" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml/badge.svg"></a></header>
+      <p data-i18n="p8p">Keycloak signs users in to Grafana over OpenID Connect and decides whether they are Admin, Editor or Viewer. Also a lab.</p>
+      <div class="stat"><b>0</b><span data-i18n="s8c">secrets or users in the realm file that is kept in Git</span></div>
+      <ol class="flow" aria-label="Workflow steps">
+          <li class="ok" data-i18n="fl8_0">Realm file holds no secret, no user</li>
+          <li data-i18n="fl8_1">Start Keycloak and Grafana</li>
+          <li data-i18n="fl8_2">Create the users</li>
+          <li class="ok" data-i18n="fl8_3">Run it again: nothing changes</li>
+          <li class="ok" data-i18n="fl8_4">Login redirects with PKCE</li>
+          <li class="ok" data-i18n="fl8_5">Admin token carries the admin role</li>
+          <li class="skip" data-i18n="fl8_6">Browser login: not run</li>
+      </ol>
+      <p class="gapline"><span class="gl" data-i18n="notchecked">Not proven</span> <span data-i18n="p8g">A full login through a browser, and the six manual drills in the README.</span></p>
+      <details class="more"><summary data-i18n="more">What the workflow checks, in full</summary>
+        <div class="chk"><ul>
+          <li data-i18n="p8a">The realm file in Git holds no secret and no user. Keycloak, its database and Grafana start from it.</li>
+          <li data-i18n="p8b">The setup script creates the users, and running it a second time changes nothing.</li>
+          <li data-i18n="p8c">Grafana redirects the login to Keycloak with PKCE, and a token issued for an admin user carries the admin role.</li>
+        </ul></div>
+      </details>
+      
+      <div class="stack">Keycloak · OpenID Connect · Grafana · PostgreSQL</div>
+      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/08-keycloak-sso" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
+    </article>
+
+    <h3 class="tryh" data-i18n="try_h">Try one yourself</h3>
     <p class="sub" data-i18n="run_p">Nothing here needs an account or a secret to try. Each README has a "Run it" section, and the workflow file is the same steps written down. For example, the Swarm stack on any Linux host with Docker:</p>
 <pre>git clone https://github.com/CaoThanhNhan/devops-portfolio
 cd devops-portfolio/05-swarm-stack-deploy
 cp .env.swarm.example .env.swarm     # then change the passwords
 ./deploy.sh deploy
 curl -s localhost:8080/api/health</pre>
-
-    <article class="proj">
-      <header><span class="n">01</span><h3 data-i18n="p1h">CI/CD pipeline to Kubernetes</h3><span class="tag" data-i18n="tag_own">Personal project</span>
-        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml" target="_blank" rel="noopener"><img alt="CI status, project 01" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml/badge.svg"></a></header>
-      <p data-i18n="p1p">A small Flask and PostgreSQL service, and the delivery path around it: image, tests, release, rollback.</p>
-      <dl>
-        <dt class="ok" data-i18n="checked">Checked in CI</dt>
-        <dd><ul>
-          <li data-i18n="p1a">Lint and 9 unit tests; the image builds, runs as a non-root user and answers its readiness check.</li>
-          <li data-i18n="p1b">The manifests are released to a throwaway kind cluster with PostgreSQL, and the service writes a row.</li>
-          <li data-i18n="p1c">A broken image is then released on purpose. Both old pods keep serving, and <code>rollout undo</code> returns to the previous image.</li>
-        </ul></dd>
-        <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p1g">Pushing to a registry and deploying to a long-lived cluster. That pipeline is in the folder, but it needs a cluster and a secret I have not set up.</dd>
-      </dl>
-      <div class="stack">Docker · GitHub Actions · Kubernetes · kustomize · Python</div>
-      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/01-cicd-k8s-webapp" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
-    </article>
-
-    <article class="proj">
-      <header><span class="n">02</span><h3 data-i18n="p2h">AWS infrastructure with Terraform</h3><span class="tag" data-i18n="tag_never">Never applied</span>
-        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml" target="_blank" rel="noopener"><img alt="CI status, project 02" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml/badge.svg"></a></header>
-      <p data-i18n="p2p">A VPC, one application server and a private RDS PostgreSQL, with the database password generated and held by AWS.</p>
-      <dl>
-        <dt class="ok" data-i18n="checked">Checked in CI</dt>
-        <dd data-i18n="p2a">Formatting, <code>terraform validate</code>, and six <code>terraform test</code> runs against a mocked AWS provider: the database is private and accepts only the app security group, SSH open to the world is rejected.</dd>
-        <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p2g">It has never been applied to an AWS account. This is the least proven project here, and I say so in its README.</dd>
-      </dl>
-      <div class="stack">Terraform · AWS VPC · EC2 · RDS · IAM</div>
-      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/02-terraform-aws-infra" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
-    </article>
-
-    <article class="proj">
-      <header><span class="n">03</span><h3 data-i18n="p3h">Monitoring and alerting stack</h3><span class="tag" data-i18n="tag_own">Personal project</span>
-        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml" target="_blank" rel="noopener"><img alt="CI status, project 03" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml/badge.svg"></a></header>
-      <p data-i18n="p3p">Prometheus, Alertmanager and Grafana around the service from project 01, with 8 alert rules and a runbook for each kind of alert.</p>
-      <dl>
-        <dt class="ok" data-i18n="checked">Checked in CI</dt>
-        <dd><ul>
-          <li data-i18n="p3a"><code>promtool</code> and <code>amtool</code> accept the configuration and the rules.</li>
-          <li data-i18n="p3b">The stack starts, all four scrape targets are up and the outside-in readiness probe succeeds.</li>
-          <li data-i18n="p3c">The service is stopped on purpose. <code>ServiceDown</code> fired after 88 seconds in one run, reached Alertmanager, and cleared after a restart.</li>
-        </ul></dd>
-        <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p3g">The error-spike and disk-filling drills are still manual. No notification channel is configured.</dd>
-      </dl>
-      <figure><a href="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/03-monitoring-stack/docs/dashboard.png" target="_blank" rel="noopener"><img loading="lazy" alt="Grafana dashboard for the Deploy Log service" src="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/03-monitoring-stack/docs/dashboard.png"></a><figcaption data-i18n="p3f">The dashboard as the CI job saw it, after about 100 seconds of generated traffic. Screenshot taken by the workflow itself.</figcaption></figure>
-      <div class="stack">Prometheus · PromQL · Alertmanager · Grafana · blackbox exporter</div>
-      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/03-monitoring-stack" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
-    </article>
-
-    <article class="proj">
-      <header><span class="n">04</span><h3 data-i18n="p4h">Linux and database operations toolkit</h3><span class="tag" data-i18n="tag_own">Personal project</span>
-        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml" target="_blank" rel="noopener"><img alt="CI status, project 04" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml/badge.svg"></a></header>
-      <p data-i18n="p4p">Bash scripts for PostgreSQL backup, a restore test that proves the backup works, host health checks and log cleanup.</p>
-      <dl>
-        <dt class="ok" data-i18n="checked">Checked in CI</dt>
-        <dd><ul>
-          <li data-i18n="p4a">A database is backed up and restored into a scratch database, which is dropped afterwards.</li>
-          <li data-i18n="p4b">A backup that was tampered with is refused because its checksum no longer matches.</li>
-          <li data-i18n="p4c">The first run failed: a newer <code>pg_dump</code> wrote a setting PostgreSQL 16 rejects on restore. The scripts now run with client tools of the server's version.</li>
-        </ul></dd>
-        <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p4g">The S3 upload path and the four systemd units.</dd>
-      </dl>
-      <div class="stack">Bash · PostgreSQL · systemd · shellcheck</div>
-      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/04-linux-db-ops-toolkit" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
-    </article>
-
-    <article class="proj">
-      <header><span class="n">05</span><h3 data-i18n="p5h">Docker Swarm stack with one-command deploy</h3><span class="tag" data-i18n="tag_work">Pattern from work</span>
-        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener"><img alt="CI status, project 05" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml/badge.svg"></a></header>
-      <p data-i18n="p5p">A web app, PostgreSQL and pgAdmin as one stack, with a script for deploy, update, rollback and deploying without internet access. My team runs Swarm, so this is the pattern closest to my daily work.</p>
-      <dl>
-        <dt class="ok" data-i18n="checked">Checked in CI</dt>
-        <dd><ul>
-          <li data-i18n="p5a">The stack is deployed on a single-node swarm, and the app reaches the database over the internal overlay network.</li>
-          <li data-i18n="p5b">During a rolling update the service is probed twice a second, and the job fails on a single failed request.</li>
-          <li data-i18n="p5c">A failing health check makes Swarm roll back by itself, in 30 seconds in one run.</li>
-          <li data-i18n="p5d">The images are exported, deleted from the host and the stack is redeployed from the archive alone. A row written before is still there.</li>
-        </ul></dd>
-        <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p5g">More than one node, and copying the archive to a second machine that really has no internet.</dd>
-      </dl>
-      <div class="stack">Docker Swarm · Bash · PostgreSQL · Node.js</div>
-      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/05-swarm-stack-deploy" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
-    </article>
-
-    <article class="proj">
-      <header><span class="n">06</span><h3 data-i18n="p6h">Fleet monitoring for Linux and Windows</h3><span class="tag" data-i18n="tag_work">Pattern from work</span>
-        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml" target="_blank" rel="noopener"><img alt="CI status, project 06" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml/badge.svg"></a></header>
-      <p data-i18n="p6p">Monitoring for a fleet of hosts rather than one application: who is down, which disks are filling, whose clock is wrong. A generic rebuild of what I set up at work.</p>
-      <dl>
-        <dt class="ok" data-i18n="checked">Checked in CI</dt>
-        <dd><ul>
-          <li data-i18n="p6a">Unit tests feed made-up series to the alert rules: one host down, half a zone down, a clock 100 seconds off, a disk that turns read-only.</li>
-          <li data-i18n="p6b">A host declared in a target file comes up with its zone, role and host labels.</li>
-          <li data-i18n="p6c">A host added to a target file appears in Prometheus without a restart.</li>
-        </ul></dd>
-        <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p6g">The two exporter install scripts have not been run from this repository, and the Windows rules have had no real Windows host to scrape.</dd>
-      </dl>
-      <figure><a href="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/06-fleet-monitoring/docs/dashboard.png" target="_blank" rel="noopener"><img loading="lazy" alt="Grafana fleet summary dashboard" src="https://raw.githubusercontent.com/CaoThanhNhan/devops-portfolio/main/06-fleet-monitoring/docs/dashboard.png"></a><figcaption data-i18n="p6f">The fleet dashboard on a CI runner, screenshot taken by the workflow itself. The Windows panels are empty because CI has no Windows host.</figcaption></figure>
-      <div class="stack">Prometheus · Grafana · node_exporter · windows_exporter · PowerShell</div>
-      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/06-fleet-monitoring" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
-    </article>
-
-    <article class="proj">
-      <header><span class="n">07</span><h3 data-i18n="p7h">Jenkins pipeline as code</h3><span class="tag" data-i18n="tag_lab">Lab</span>
-        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml" target="_blank" rel="noopener"><img alt="CI status, project 07" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml/badge.svg"></a></header>
-      <p data-i18n="p7p">A Jenkins server rebuilt from files: plugins, user, credential and the pipeline job. A lab, because I do not use Jenkins at work.</p>
-      <dl>
-        <dt class="ok" data-i18n="checked">Checked in CI</dt>
-        <dd><ul>
-          <li data-i18n="p7a">The Jenkins image builds and starts with no setup wizard.</li>
-          <li data-i18n="p7b">The admin login works, anonymous access is refused, and the job declared in the configuration file exists.</li>
-          <li data-i18n="p7c">The deploy script releases a good image, then one that cannot serve. It must report failure and put the previous image back, which took 34 seconds.</li>
-        </ul></dd>
-        <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p7g">The Jenkinsfile has not been run inside Jenkins by CI. The job exists, but nothing starts a build.</dd>
-      </dl>
-      <div class="stack">Jenkins · Configuration as Code · Job DSL · Docker</div>
-      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/07-jenkins-pipeline-as-code" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
-    </article>
-
-    <article class="proj">
-      <header><span class="n">08</span><h3 data-i18n="p8h">Single sign-on with Keycloak</h3><span class="tag" data-i18n="tag_lab">Lab</span>
-        <a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml" target="_blank" rel="noopener"><img alt="CI status, project 08" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml/badge.svg"></a></header>
-      <p data-i18n="p8p">Keycloak signs users in to Grafana over OpenID Connect and decides whether they are Admin, Editor or Viewer. Also a lab.</p>
-      <dl>
-        <dt class="ok" data-i18n="checked">Checked in CI</dt>
-        <dd><ul>
-          <li data-i18n="p8a">The realm file in Git holds no secret and no user. Keycloak, its database and Grafana start from it.</li>
-          <li data-i18n="p8b">The setup script creates the users, and running it a second time changes nothing.</li>
-          <li data-i18n="p8c">Grafana redirects the login to Keycloak with PKCE, and a token issued for an admin user carries the admin role.</li>
-        </ul></dd>
-        <dt class="gap" data-i18n="notchecked">Not proven</dt>
-        <dd data-i18n="p8g">A full login through a browser, and the six manual drills in the README.</dd>
-      </dl>
-      <div class="stack">Keycloak · OpenID Connect · Grafana · PostgreSQL</div>
-      <div class="links"><a href="https://github.com/CaoThanhNhan/devops-portfolio/tree/main/08-keycloak-sso" target="_blank" rel="noopener" data-i18n="code">Code and README</a></div>
-    </article>
   </section>
 
   <section id="numbers">
@@ -379,6 +501,80 @@ curl -s localhost:8080/api/health</pre>
 
 <script>
 const VI = {
+  s1n: "2 / 2",
+  fl1_0: "Lint, 9 unit test",
+  fl1_1: "Build image",
+  fl1_2: "Phát hành lên cluster kind",
+  fl1_3: "Phát hành một image lỗi",
+  fl1_4: "Pod cũ vẫn phục vụ",
+  fl1_5: "<code>rollout undo</code> đưa về image trước",
+  s1c: "pod cũ vẫn phục vụ trong lúc một bản lỗi đang được phát hành",
+  ix1: "Phát hành một bản lỗi mà dịch vụ không gián đoạn",
+  fl2_0: "<code>terraform fmt</code>",
+  fl2_1: "<code>terraform validate</code>",
+  fl2_2: "Database riêng tư và được mã hóa",
+  fl2_3: "Chỉ security group của app kết nối được",
+  fl2_4: "SSH mở cho mọi địa chỉ bị từ chối",
+  fl2_5: "<code>terraform apply</code>: chưa chạy",
+  s2c: "bài test với provider giả lập. Chưa tạo tài nguyên nào trên AWS",
+  ix2: "Sáu tính chất bảo mật được test mà không đụng tới AWS",
+  s3n: "88 giây",
+  fl3_0: "Kiểm tra cấu hình và luật",
+  fl3_1: "Khởi động stack",
+  fl3_2: "Cả 4 target đều up",
+  fl3_3: "Dừng dịch vụ",
+  fl3_4: "<code>ServiceDown</code> tới Alertmanager",
+  fl3_5: "Khởi động lại, cảnh báo tắt",
+  s3c: "từ lúc dừng dịch vụ tới lúc có cảnh báo, trong một lần chạy",
+  ix3: "Cố ý làm nổ một cảnh báo và đo thời gian từ đầu tới cuối",
+  s4n: "Lần 1: đỏ",
+  fl4_0: "Tạo dữ liệu mẫu",
+  fl4_1: "Sao lưu",
+  fl4_2: "Khôi phục vào database tạm",
+  fl4_3: "Sửa hỏng file sao lưu",
+  fl4_4: "Khôi phục bị từ chối",
+  s4c: "Sao lưu báo thành công nhưng không khôi phục được. Vì thế mới có bài khôi phục thử",
+  ix4: "Bản sao lưu được khôi phục thử để chứng minh dùng được",
+  fl5_0: "Triển khai stack",
+  fl5_1: "Rolling update, 0 request lỗi",
+  fl5_2: "Cập nhật một bản có health check lỗi",
+  fl5_3: "Swarm tự rollback",
+  fl5_4: "Xuất image ra file rồi xóa",
+  fl5_5: "Triển khai lại không cần mạng, dữ liệu còn nguyên",
+  s5c: "request lỗi trong lúc rolling update, gọi thử hai lần mỗi giây",
+  ix5: "Rolling update không có request lỗi nào",
+  fl6_0: "Kiểm tra cấu hình",
+  fl6_1: "Unit test các luật cảnh báo",
+  fl6_2: "Khởi động stack",
+  fl6_3: "Máy có đủ nhãn vùng, vai trò, tên máy",
+  fl6_4: "Thêm máy, không cần khởi động lại",
+  fl6_5: "Máy Windows thật: chưa chạy",
+  s6c: "luật cảnh báo. Unit test phủ máy mất kết nối, mất cả vùng, lệch đồng hồ và đĩa chỉ đọc",
+  ix6: "Một Prometheus cho cả đội máy Linux và Windows",
+  s7n: "34 giây",
+  fl7_0: "Smoke test image",
+  fl7_1: "Triển khai lên staging",
+  fl7_2: "Phát hành một image không bao giờ sẵn sàng",
+  fl7_3: "Image trước chạy lại",
+  fl7_4: "Jenkins khởi động từ file, job đã có",
+  fl7_5: "Jenkinsfile trong Jenkins: chưa chạy",
+  s7c: "để script triển khai phát hiện image lỗi và đưa image trước trở lại",
+  ix7: "Jenkins dựng lại từ file, có rollback được kiểm thử",
+  fl8_0: "File realm không có secret, không có user",
+  fl8_1: "Khởi động Keycloak và Grafana",
+  fl8_2: "Tạo user",
+  fl8_3: "Chạy lại: không đổi gì",
+  fl8_4: "Đăng nhập chuyển hướng có PKCE",
+  fl8_5: "Token của admin mang role admin",
+  fl8_6: "Đăng nhập qua trình duyệt: chưa chạy",
+  s8c: "secret hay user trong file realm lưu ở Git",
+  ix8: "Đăng nhập một lần cho Grafana, quyền do Keycloak quyết định",
+  more: "Workflow kiểm tra những gì, đầy đủ",
+  proj_p: "Tám dự án. Mỗi dự án có một workflow khởi động nó trên máy chạy của GitHub, cố ý làm hỏng một thứ ở chỗ hợp lý, và báo đỏ nếu dự án không tự phục hồi. Mọi badge đều là trạng thái thật. Dưới mỗi dự án tôi cũng ghi rõ workflow chưa chứng minh được gì.",
+  lg1: "cố ý làm hỏng",
+  lg2: "phải đạt, không thì lần chạy báo đỏ",
+  lg3: "chưa chạy",
+  try_h: "Tự chạy thử một dự án",
   nav_work: "Công việc", nav_projects: "Dự án", nav_gaps: "Chưa làm được", nav_skills: "Kỹ năng", nav_contact: "Liên hệ",
   nav_nums: "Số liệu", nav_broke: "Lỗi đã gặp",
   f1: "<b>Đang tìm</b> vị trí DevOps, SRE hoặc platform",
@@ -427,7 +623,7 @@ const VI = {
   w6b: "Các đợt bảo trì",
   w6s: "Đợt 2 đến 4 trong tám đợt của năm trên cụm Hyper-V 44 host, trong nhóm hai đến bốn người: sao lưu trước, sau đó vá hệ điều hành, cập nhật phần mềm và hardening.",
   proj_h: "Dự án",
-  proj_p: "Mỗi badge là trạng thái thật. Nó hiện kết quả lần chạy gần nhất của một workflow build dự án, khởi động dự án trên máy chạy của GitHub rồi kiểm tra đúng hành vi mà README mô tả. Dưới mỗi dự án tôi cũng ghi rõ phần workflow đó chưa chứng minh được.",
+ 
   checked: "CI đã kiểm tra", notchecked: "Chưa chứng minh", code: "Mã nguồn và README",
   p1h: "Pipeline CI/CD lên Kubernetes",
   p1p: "Một dịch vụ nhỏ dùng Flask và PostgreSQL, cùng đường phát hành quanh nó: image, test, phát hành, rollback.",
