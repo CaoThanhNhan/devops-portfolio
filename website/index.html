@@ -203,7 +203,7 @@ curl -s localhost:8080/api/health</pre>
         <dd><ul>
           <li data-i18n="p3a"><code>promtool</code> and <code>amtool</code> accept the configuration and the rules.</li>
           <li data-i18n="p3b">The stack starts, all four scrape targets are up and the outside-in readiness probe succeeds.</li>
-          <li data-i18n="p3c">The service is stopped on purpose. <code>ServiceDown</code> fired after 88 seconds in the last run, reached Alertmanager, and cleared after a restart.</li>
+          <li data-i18n="p3c">The service is stopped on purpose. <code>ServiceDown</code> fired after 88 seconds in one run, reached Alertmanager, and cleared after a restart.</li>
         </ul></dd>
         <dt class="gap" data-i18n="notchecked">Not proven</dt>
         <dd data-i18n="p3g">The error-spike and disk-filling drills are still manual. No notification channel is configured.</dd>
@@ -240,7 +240,7 @@ curl -s localhost:8080/api/health</pre>
         <dd><ul>
           <li data-i18n="p5a">The stack is deployed on a single-node swarm, and the app reaches the database over the internal overlay network.</li>
           <li data-i18n="p5b">During a rolling update the service is probed twice a second, and the job fails on a single failed request.</li>
-          <li data-i18n="p5c">A failing health check makes Swarm roll back by itself, in 30 seconds in the last run.</li>
+          <li data-i18n="p5c">A failing health check makes Swarm roll back by itself, in 30 seconds in one run.</li>
           <li data-i18n="p5d">The images are exported, deleted from the host and the stack is redeployed from the archive alone. A row written before is still there.</li>
         </ul></dd>
         <dt class="gap" data-i18n="notchecked">Not proven</dt>
@@ -443,7 +443,7 @@ const VI = {
   p3p: "Prometheus, Alertmanager và Grafana quanh dịch vụ của dự án 01, có 8 luật cảnh báo và runbook cho từng loại cảnh báo.",
   p3a: "<code>promtool</code> và <code>amtool</code> chấp nhận cấu hình và các luật.",
   p3b: "Stack khởi động, cả bốn mục tiêu scrape đều up và phép thử readiness từ bên ngoài thành công.",
-  p3c: "Dịch vụ bị cố ý dừng. Ở lần chạy gần nhất <code>ServiceDown</code> nổ sau 88 giây, tới được Alertmanager, và tắt sau khi khởi động lại.",
+  p3c: "Dịch vụ bị cố ý dừng. Trong một lần chạy <code>ServiceDown</code> nổ sau 88 giây, tới được Alertmanager, và tắt sau khi khởi động lại.",
   p3g: "Bài diễn tập tăng lỗi và đầy đĩa vẫn làm thủ công. Chưa cấu hình kênh nhận thông báo.",
   p3f: "Dashboard đúng như job CI nhìn thấy, sau khoảng 100 giây lưu lượng tạo ra để thử. Ảnh do chính workflow chụp.",
   p6f: "Dashboard đội máy trên máy chạy CI, ảnh do chính workflow chụp. Các ô Windows trống vì CI không có máy Windows.",
@@ -457,7 +457,7 @@ const VI = {
   p5p: "Ứng dụng web, PostgreSQL và pgAdmin trong một stack, kèm script để triển khai, cập nhật, rollback và triển khai khi không có internet. Đội tôi dùng Swarm, nên đây là mô hình gần công việc hằng ngày của tôi nhất.",
   p5a: "Stack được triển khai trên swarm một node, và ứng dụng kết nối database qua mạng overlay nội bộ.",
   p5b: "Trong lúc rolling update, dịch vụ được gọi thử hai lần mỗi giây, và job thất bại nếu có một request lỗi.",
-  p5c: "Health check lỗi khiến Swarm tự rollback, mất 30 giây ở lần chạy gần nhất.",
+  p5c: "Health check lỗi khiến Swarm tự rollback, mất 30 giây trong một lần chạy.",
   p5d: "Image được xuất ra file, xóa khỏi máy, rồi stack được triển khai lại chỉ từ file đó. Dòng dữ liệu ghi trước đó vẫn còn.",
   p5g: "Nhiều hơn một node, và việc chép file sang một máy thứ hai thật sự không có internet.",
   p6h: "Giám sát đội máy Linux và Windows",
