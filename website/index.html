@@ -15,126 +15,189 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d3b53'/%3E%3Ctext x='16' y='22' font-family='Georgia,serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23fff'%3EN%3C/text%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #fbfaf7; --text: #1b1f24; --muted: #5d6670; --line: #dedad2; --link: #1d4f7a;
-    --ok: #1c6b45; --gap: #8a5a12; --chip: #f1eee7;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --bg: #f6f7f9; --surface: #ffffff; --text: #0f1722; --muted: #5a6473; --line: #e2e6ec; --line2: #cfd5de;
+    --accent: #0b57a4; --accent-ink: #ffffff; --tint: #eaf1f9;
+    --ok: #17683f; --gap: #8a5410; --chip: #eef1f5;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --r: 10px; --shadow: 0 1px 2px rgba(15,23,34,.05), 0 8px 24px -12px rgba(15,23,34,.12);
   }
   [data-theme="dark"] {
-    --bg: #14171b; --text: #e4e6e8; --muted: #9aa3ad; --line: #2c3238; --link: #8dbbe3;
-    --ok: #6cc497; --gap: #dba862; --chip: #1e2328;
+    --bg: #0c1117; --surface: #131a22; --text: #e6ebf1; --muted: #98a3b1; --line: #232c37; --line2: #334050;
+    --accent: #6cb0f5; --accent-ink: #08131f; --tint: #14212f;
+    --ok: #63c592; --gap: #e0ac62; --chip: #1a222c;
+    --shadow: 0 1px 2px rgba(0,0,0,.3);
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.62 var(--sans); }
-  .page { max-width: 780px; margin: 0 auto; padding: 0 22px 72px; }
-  a { color: var(--link); text-underline-offset: 3px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--sans); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
   a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  code { font: .92em var(--mono); }
+  h1, h2, h3 { letter-spacing: -.015em; }
 
-  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0; font-size: 14px; }
-  .top nav { display: flex; flex-wrap: wrap; gap: 16px; }
-  .top nav a { color: var(--muted); text-decoration: none; }
-  .top nav a:hover { color: var(--text); text-decoration: underline; }
+  .top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 22px; height: 58px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--text); text-decoration: none; white-space: nowrap; }
+  .mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; }
+  .top nav { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+  .top nav::-webkit-scrollbar { display: none; }
+  .top nav a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
+  .top nav a:hover { color: var(--text); background: var(--chip); }
   .switch { display: flex; gap: 6px; }
-  .switch button { font: inherit; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 2px 9px; cursor: pointer; }
+  .switch button { font: 500 13px var(--sans); color: var(--muted); background: var(--surface); border: 1px solid var(--line2); border-radius: 6px; padding: 5px 10px; cursor: pointer; min-width: 40px; }
   .switch button:hover { color: var(--text); border-color: var(--muted); }
 
-  h1 { font: 700 44px/1.1 var(--serif); letter-spacing: -.01em; margin: 44px 0 6px; }
-  .role { color: var(--muted); margin: 0 0 22px; }
-  .intro p { margin: 0 0 14px; max-width: 66ch; }
-  .reach { margin-top: 20px; font-size: 16px; }
-  .reach a { margin-right: 18px; white-space: nowrap; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 48px; align-items: start; padding: 64px 0 36px; }
+  .kicker { margin: 0 0 14px; font: 650 12.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { font-size: clamp(38px, 5.2vw, 58px); line-height: 1.04; font-weight: 750; letter-spacing: -.03em; margin: 0 0 22px; }
+  .hero-main p { margin: 0 0 14px; color: var(--muted); max-width: 62ch; }
+  .hero-main p.lead { font-size: 19px; line-height: 1.55; color: var(--text); }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .btn { display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; padding: 10px 18px; border-radius: 8px; border: 1px solid var(--line2); background: var(--surface); color: var(--text); text-decoration: none; }
+  .btn:hover { border-color: var(--muted); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.08); }
 
-  h2 { font: 700 26px/1.2 var(--serif); margin: 64px 0 8px; padding-top: 22px; border-top: 1px solid var(--line); }
-  .sub { color: var(--muted); margin: 0 0 22px; max-width: 66ch; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 18px 20px 16px; }
+  .panel-h { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .panel-h h2 { font: 650 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; padding: 0; border: 0; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 22%, transparent); }
+  .ci { list-style: none; margin: 0; padding: 0; }
+  .ci li { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 3px 8px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+  .ci .t { color: var(--text); text-decoration: none; font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ci .t:hover { color: var(--accent); }
+  .ci .n, .n { font: 12.5px var(--mono); color: var(--muted); }
+  .bdg { grid-column: 2; display: block; }
+  .bdg img { height: 18px; display: block; }
+  .panel-f { font-size: 13px; color: var(--muted); margin: 12px 0 0; line-height: 1.5; }
 
-  .work { list-style: none; margin: 0; padding: 0; }
-  .work li { padding: 13px 0; border-bottom: 1px solid var(--line); }
-  .work li:first-child { border-top: 1px solid var(--line); }
-  .work b { display: block; }
-  .work span { color: var(--muted); font-size: 16px; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); margin-bottom: 8px; }
+  .facts > div { padding: 16px 20px; font-size: 14.5px; color: var(--muted); line-height: 1.45; border-left: 1px solid var(--line); }
+  .facts > div:first-child { border-left: 0; }
+  .facts b { display: block; font: 650 11.5px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text); margin-bottom: 4px; }
 
-  .proj { padding: 22px 0; border-bottom: 1px solid var(--line); }
-  .proj:first-of-type { border-top: 1px solid var(--line); }
-  .proj header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-  .proj h3 { font: 700 20px/1.3 var(--serif); margin: 0; }
-  .proj .n { font: 13px var(--mono); color: var(--muted); }
-  .proj header img { height: 20px; display: block; }
-  .proj p { margin: 8px 0 10px; }
-  .proj dl { margin: 0; display: grid; grid-template-columns: 112px 1fr; gap: 6px 14px; font-size: 16px; }
-  .proj dt { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; padding-top: 3px; }
-  .proj dt.ok { color: var(--ok); } .proj dt.gap { color: var(--gap); }
-  .proj dd { margin: 0; }
-  .proj dd ul { margin: 0; padding-left: 18px; }
-  .proj .links { margin-top: 10px; font-size: 15px; }
-  .proj .links a { margin-right: 16px; }
-  .stack { font: 13px var(--mono); color: var(--muted); margin-top: 8px; }
+  .sec { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 20px 56px; padding: 64px 0; border-top: 1px solid var(--line); margin-top: 56px; }
+  .sec + .sec { margin-top: 0; }
+  .rail { align-self: start; position: sticky; top: 84px; }
+  .eyebrow { display: block; font: 500 13px var(--mono); color: var(--accent); margin-bottom: 8px; }
+  h2 { font-size: 26px; line-height: 1.2; font-weight: 700; margin: 0 0 10px; }
+  .sub { color: var(--muted); font-size: 15px; line-height: 1.6; margin: 0; }
+  .body > :first-child { margin-top: 0; }
 
-  .pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0 14px; }
-  .pcard { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 4px 8px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 6px; color: var(--text); text-decoration: none; }
-  .pcard:hover, .pcard:focus-visible { border-color: var(--muted); background: var(--chip); }
-  .pcard .n { font: 13px var(--mono); color: var(--muted); }
-  .pcard b { flex: 1 0 100%; font: 700 17px/1.3 var(--serif); margin-top: 2px; }
-  .pcard .pl { flex: 1 0 100%; font-size: 15px; line-height: 1.45; color: var(--muted); }
-  .pcard img { height: 18px; margin-top: 6px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 26px; font-size: 14px; color: var(--muted); }
+  .work { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .work li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; }
+  .work b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .work span { color: var(--muted); font-size: 15px; line-height: 1.55; display: block; }
+
+  .pgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0 0 14px; }
+  .pcard { display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 4px 8px; padding: 15px 17px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
+  .pcard:hover, .pcard:focus-visible { border-color: var(--accent); transform: translateY(-1px); }
+  .pcard b { flex: 1 0 100%; font-size: 16.5px; line-height: 1.3; margin-top: 4px; }
+  .pcard .pl { flex: 1 0 100%; font-size: 14.5px; line-height: 1.45; color: var(--muted); }
+  .pcard img { height: 18px; margin-top: 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 22px; font-size: 13.5px; color: var(--muted); }
   .lg::before { display: inline-block; width: 1.3em; font-family: var(--mono); }
   .lg.brk::before, .flow li.brk::before { content: "\2715"; color: var(--gap); }
   .lg.ok::before, .flow li.ok::before { content: "\2713"; color: var(--ok); }
   .lg.skip::before, .flow li.skip::before { content: "\25CB"; color: var(--muted); }
-  .proj { scroll-margin-top: 12px; }
-  .stat { display: flex; align-items: baseline; gap: 16px; margin: 16px 0 14px; }
-  .stat b { font: 700 32px/1 var(--serif); white-space: nowrap; }
-  .stat span { color: var(--muted); font-size: 15px; line-height: 1.45; max-width: 46ch; }
-  .flow { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 0; margin: 0 0 14px; padding: 0; font-size: 14px; }
-  .flow li { position: relative; border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; margin-right: 24px; line-height: 1.45; }
+
+  .proj { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px 26px 22px; margin-bottom: 16px; scroll-margin-top: 76px; }
+  .proj header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .proj h3 { font-size: 21px; line-height: 1.25; font-weight: 700; margin: 0; }
+  .proj header a { margin-left: auto; }
+  .proj header img { height: 20px; display: block; }
+  .proj > p { margin: 10px 0 0; color: var(--muted); max-width: 72ch; }
+  .tag { font: 500 12px var(--sans); color: var(--muted); background: var(--chip); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .stat { display: flex; align-items: center; gap: 18px; margin: 18px 0 16px; padding: 14px 18px; background: var(--tint); border-radius: var(--r); }
+  .stat b { font: 700 30px/1 var(--sans); letter-spacing: -.02em; white-space: nowrap; color: var(--accent); }
+  .stat span { color: var(--text); font-size: 15px; line-height: 1.45; }
+  .flow { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 0; margin: 0 0 16px; padding: 0; font-size: 13.5px; }
+  .flow li { position: relative; border: 1px solid var(--line2); border-radius: 999px; padding: 3px 12px; margin-right: 24px; line-height: 1.5; background: var(--surface); }
   .flow li:not(:last-child)::after { content: "\2192"; position: absolute; right: -19px; top: 3px; color: var(--muted); }
   .flow li::before { font-family: var(--mono); margin-right: 6px; }
   .flow li.brk { border-color: var(--gap); color: var(--gap); }
   .flow li.ok { border-color: var(--ok); }
   .flow li.skip { border-style: dashed; color: var(--muted); }
-  .flow code, .stat code { font-size: .93em; }
-  .gapline { font-size: 16px; margin: 0 0 8px; }
-  .gapline .gl { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--gap); margin-right: 8px; }
-  details.more { font-size: 16px; margin: 0 0 6px; }
-  details.more summary { cursor: pointer; color: var(--link); font-size: 15px; }
-  details.more .chk { margin: 8px 0 4px; } details.more ul { margin: 0; padding-left: 18px; }
-  .tryh { font: 700 20px/1.3 var(--serif); margin: 34px 0 6px; }
+  .proj > p.gapline { font-size: 15px; margin: 0 0 10px; color: var(--text); }
+  .gapline .gl { font: 650 11.5px var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--gap); margin-right: 8px; }
+  details.more { font-size: 15px; margin: 0 0 4px; }
+  details.more summary { cursor: pointer; color: var(--accent); font-size: 14.5px; }
+  details.more .chk { margin: 8px 0 4px; color: var(--muted); } details.more ul { margin: 0; padding-left: 18px; }
+  .proj figure { margin: 16px 0 4px; }
+  .proj figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; display: block; }
+  .proj figcaption { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+  .stack { font: 12.5px var(--mono); color: var(--muted); margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .proj .links { margin-top: 8px; font-size: 14.5px; font-weight: 600; }
+  .proj .links a::after { content: " \2192"; }
+  .tryh { font-size: 19px; margin: 34px 0 8px; }
+  .tryh + .sub { margin-bottom: 12px; }
+  pre { font: 13.5px/1.6 var(--mono); background: #0f1722; color: #dbe4ee; border-radius: var(--r); padding: 16px 18px; overflow-x: auto; margin: 0; }
+  [data-theme="dark"] pre { background: #080c11; border: 1px solid var(--line); }
 
-  .proj figure { margin: 14px 0 4px; }
-  .proj figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; display: block; }
-  .proj figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
-  .plain { margin: 0; padding-left: 20px; max-width: 66ch; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; }
+  .tile b { display: block; font: 700 28px/1.1 var(--sans); letter-spacing: -.02em; color: var(--accent); margin-bottom: 8px; }
+  .tile p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
+  .tile small { display: block; margin-top: 10px; font-size: 13px; }
+
+  .notes { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line2); }
+  .notes li { position: relative; padding: 0 0 26px 24px; }
+  .notes li:last-child { padding-bottom: 0; }
+  .notes li::before { content: ""; position: absolute; left: -6px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--bg); border: 2px solid var(--gap); }
+  .notes b { display: block; margin-bottom: 4px; }
+  .notes span { color: var(--muted); font-size: 15px; }
+  .plain { margin: 0; padding: 20px 24px 20px 42px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--gap); border-radius: var(--r); }
   .plain li { margin: 6px 0; }
 
-  table { border-collapse: collapse; width: 100%; font-size: 16px; }
-  th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); }
-  th { width: 150px; font-weight: 600; }
-  td small { color: var(--muted); font-size: 14px; }
+  .skgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .skcol { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px 20px; }
+  .skcol h3 { font-size: 16px; margin: 0; }
+  .sknote { font-size: 13.5px; color: var(--muted); margin: 2px 0 12px; }
+  .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips li { font-size: 13px; background: var(--chip); border-radius: 6px; padding: 3px 9px; }
 
-  .tag { font: 12px var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 1px 7px; white-space: nowrap; }
-  .facts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 4px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 15px; color: var(--muted); }
-  .facts b { color: var(--text); font-weight: 600; }
-  table.nums th { width: 96px; font: 600 16px var(--mono); white-space: nowrap; }
-  pre { font: 14px/1.5 var(--mono); background: var(--chip); border-radius: 4px; padding: 12px 14px; overflow-x: auto; margin: 10px 0; }
-  .notes { list-style: none; padding: 0; margin: 0; }
-  .notes li { padding: 12px 0; border-bottom: 1px solid var(--line); max-width: 68ch; }
-  .notes b { display: block; }
-  .when { font: 13px var(--mono); color: var(--muted); white-space: nowrap; }
-  footer { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .timeline { list-style: none; margin: 0; padding: 0; }
+  .timeline li { display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .timeline li:first-child { padding-top: 0; } .timeline li:last-child { border-bottom: 0; }
+  .when { font: 13px var(--mono); color: var(--muted); white-space: nowrap; padding-top: 3px; }
+  .timeline b { display: block; } .timeline span[data-i18n] { color: var(--muted); font-size: 15px; }
 
-  @media (max-width: 560px) {
-    body { font-size: 16px; } h1 { font-size: 34px; }
-    .pgrid { grid-template-columns: 1fr; } .stat { flex-direction: column; gap: 6px; } .stat b { font-size: 28px; }
-    th { width: 110px; }
+  .cta { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 28px 30px; box-shadow: var(--shadow); }
+  .cta p { margin: 0; font-size: 18px; line-height: 1.5; max-width: 52ch; }
+  .cta .btns { margin-top: 20px; }
+  footer { margin-top: 8px; padding: 26px 0 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; }
+
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; gap: 32px; padding-top: 44px; }
+    .sec { grid-template-columns: 1fr; padding: 48px 0; }
+    .rail { position: static; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .facts > div:nth-child(3) { border-left: 0; } .facts > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .skgrid { grid-template-columns: 1fr; }
+    .brand { font-size: 0; gap: 0; }
   }
-  @media print { .top, .switch, figure, .pgrid { display: none; } body { background: #fff; color: #000; font-size: 11pt; } .page { max-width: none; padding: 0; } a { color: #000; } .proj, .notes li, tr { break-inside: avoid; } pre { border: 1px solid #ccc; } }
+  @media (max-width: 620px) {
+    .wrap { padding: 0 18px; }
+    .top .wrap { gap: 10px; }
+    .work, .pgrid { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr; } .facts > div { border-left: 0; } .facts > div + div { border-top: 1px solid var(--line); }
+    .proj { padding: 20px 18px; } .proj header a { margin-left: 0; }
+    .stat { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .timeline li { grid-template-columns: 1fr; gap: 2px; }
+    .cta { padding: 22px 20px; } .btn { width: 100%; justify-content: center; }
+    .hero .btn { width: auto; }
+  }
+  @media print { .top, figure, .pgrid, .panel, .btns { display: none; } body { background: #fff; color: #000; font-size: 10.5pt; } .wrap { max-width: none; padding: 0; } .sec { display: block; padding: 14pt 0; margin: 0; } .rail { position: static; } a { color: #000; } .proj, .tile, .work li, .notes li { break-inside: avoid; box-shadow: none; } details.more > * { display: block; } }
 </style>
 </head>
 <body>
-<div class="page">
 
-<div class="top">
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top"><span class="mark" aria-hidden="true">N</span>Cao Thanh Nhan</a>
   <nav>
     <a href="#work" data-i18n="nav_work">Work</a>
     <a href="#projects" data-i18n="nav_projects">Projects</a>
@@ -148,32 +211,49 @@
     <button id="lang" title="Tiếng Việt / English">VI</button>
     <button id="theme" data-i18n="theme" aria-label="Switch colour theme">Dark</button>
   </div>
-</div>
+</div></header>
 
+<div class="wrap" id="top">
 <main>
-  <section class="intro">
-    <h1>Cao Thanh Nhan</h1>
-    <p class="role" data-i18n="role">DevOps engineer · Ho Chi Minh City</p>
-    <p data-i18n="intro1">I look after on-premises platforms: about 200 virtual machines for one city and about 480 for another, a mix of Ubuntu and Windows Server. The work is the daily health checklist, Prometheus and Grafana, backups before every change, and scheduled patch and upgrade rounds.</p>
-    <p data-i18n="intro2">Before that I was a database developer at DXC Technology, tuning SQL Server queries and migrating data with T-SQL and SSIS. Checking a result twice before calling it done comes from there.</p>
-    <p data-i18n="intro3">The platforms I work on are private, so I cannot show them. The eight projects on this page rebuild the same patterns in the open, and each one is started and checked by a workflow on every push.</p>
-    <div class="facts">
-      <span data-i18n="f1"><b>Looking for</b> a DevOps, SRE or platform role</span>
-      <span data-i18n="f2"><b>Where</b> Ho Chi Minh City, or remote</span>
-      <span data-i18n="f3"><b>At work</b> Linux, Windows Server, Docker Swarm, Prometheus</span>
-      <span data-i18n="f4"><b>Here</b> 8 projects, each with a workflow that runs it</span>
+  <section class="hero">
+    <div class="hero-main">
+      <p class="kicker" data-i18n="role">DevOps engineer · Ho Chi Minh City</p>
+      <h1>Cao Thanh Nhan</h1>
+      <p class="lead" data-i18n="intro1">I look after on-premises platforms: about 200 virtual machines for one city and about 480 for another, a mix of Ubuntu and Windows Server. The work is the daily health checklist, Prometheus and Grafana, backups before every change, and scheduled patch and upgrade rounds.</p>
+      <p data-i18n="intro2">Before that I was a database developer at DXC Technology, tuning SQL Server queries and migrating data with T-SQL and SSIS. Checking a result twice before calling it done comes from there.</p>
+      <p data-i18n="intro3">The platforms I work on are private, so I cannot show them. The eight projects on this page rebuild the same patterns in the open, and each one is started and checked by a workflow on every push.</p>
+      <div class="btns">
+        <a class="btn primary" href="#projects" data-i18n="cta_proj">See the projects</a>
+        <a class="btn" href="mailto:caothanhnhan.1107@gmail.com" data-i18n="cta_mail">Email me</a>
+        <a class="btn" href="https://github.com/CaoThanhNhan/devops-portfolio" target="_blank" rel="noopener" data-i18n="cta_src">Source on GitHub</a>
+      </div>
     </div>
-    <p class="reach">
-      <a href="mailto:caothanhnhan.1107@gmail.com">caothanhnhan.1107@gmail.com</a>
-      <a href="https://github.com/CaoThanhNhan" target="_blank" rel="noopener">github.com/CaoThanhNhan</a>
-      <a href="https://github.com/CaoThanhNhan/devops-portfolio" target="_blank" rel="noopener" data-i18n="reach_repo">Source of this page and the projects</a>
-    </p>
+    <aside class="panel" aria-labelledby="ci_h">
+      <div class="panel-h"><span class="dot" aria-hidden="true"></span><h2 id="ci_h" data-i18n="ci_h">Live CI status</h2></div>
+      <ul class="ci">
+        <li><span class="n">01</span><a class="t" href="#p01" data-i18n="p1h">CI/CD pipeline to Kubernetes</a><a class="bdg" href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml" target="_blank" rel="noopener"><img alt="CI status, project 01" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml/badge.svg"></a></li>
+        <li><span class="n">02</span><a class="t" href="#p02" data-i18n="p2h">AWS infrastructure with Terraform</a><a class="bdg" href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml" target="_blank" rel="noopener"><img alt="CI status, project 02" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/02-terraform-aws-infra.yml/badge.svg"></a></li>
+        <li><span class="n">03</span><a class="t" href="#p03" data-i18n="p3h">Monitoring and alerting stack</a><a class="bdg" href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml" target="_blank" rel="noopener"><img alt="CI status, project 03" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml/badge.svg"></a></li>
+        <li><span class="n">04</span><a class="t" href="#p04" data-i18n="p4h">Linux and database operations toolkit</a><a class="bdg" href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml" target="_blank" rel="noopener"><img alt="CI status, project 04" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/04-linux-db-ops-toolkit.yml/badge.svg"></a></li>
+        <li><span class="n">05</span><a class="t" href="#p05" data-i18n="p5h">Docker Swarm stack with one-command deploy</a><a class="bdg" href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener"><img alt="CI status, project 05" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml/badge.svg"></a></li>
+        <li><span class="n">06</span><a class="t" href="#p06" data-i18n="p6h">Fleet monitoring for Linux and Windows</a><a class="bdg" href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml" target="_blank" rel="noopener"><img alt="CI status, project 06" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/06-fleet-monitoring.yml/badge.svg"></a></li>
+        <li><span class="n">07</span><a class="t" href="#p07" data-i18n="p7h">Jenkins pipeline as code</a><a class="bdg" href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml" target="_blank" rel="noopener"><img alt="CI status, project 07" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml/badge.svg"></a></li>
+        <li><span class="n">08</span><a class="t" href="#p08" data-i18n="p8h">Single sign-on with Keycloak</a><a class="bdg" href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml" target="_blank" rel="noopener"><img alt="CI status, project 08" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/08-keycloak-sso.yml/badge.svg"></a></li>
+      </ul>
+      <p class="panel-f" data-i18n="ci_p">Each badge is the latest run of that project's workflow on GitHub Actions.</p>
+    </aside>
   </section>
+  <div class="facts">
+    <div data-i18n="f1"><b>Looking for</b> a DevOps, SRE or platform role</div>
+    <div data-i18n="f2"><b>Where</b> Ho Chi Minh City, or remote</div>
+    <div data-i18n="f3"><b>At work</b> Linux, Windows Server, Docker Swarm, Prometheus</div>
+    <div data-i18n="f4"><b>Here</b> 8 projects, each with a workflow that runs it</div>
+  </div>
 
-  <section id="work">
-    <h2 data-i18n="work_h">From work</h2>
-    <p class="sub" data-i18n="work_p">A few things from the last two years. Client and site names are left out on purpose.</p>
-    <ul class="work">
+  <section id="work" class="sec">
+    <div class="rail"><span class="eyebrow">01</span><h2 data-i18n="work_h">From work</h2><p class="sub" data-i18n="work_p">A few things from the last two years. Client and site names are left out on purpose.</p></div>
+    <div class="body">
+<ul class="work">
       <li><b data-i18n="w1b">Edge devices rebooting in a loop</b><span data-i18n="w1s">A reload job was restarting devices over and over. I fixed the job, moved it to one run a day at 00:00, and watch its log in Portainer.</span></li>
       <li><b data-i18n="w2b">Gaps in camera data</b><span data-i18n="w2s">Traced the gaps, reconciled the list of offline cameras with the infrastructure team, and corrected wrong device coordinates in MongoDB.</span></li>
       <li><b data-i18n="w3b">Monitoring for one network zone</b><span data-i18n="w3s">Installed Prometheus, Grafana, node_exporter and windows_exporter, and built three dashboards (fleet summary, Ubuntu, Windows) with zone, job and host variables.</span></li>
@@ -181,12 +261,13 @@
       <li><b data-i18n="w5b">The daily checklist</b><span data-i18n="w5s">On a rota with three teammates: RabbitMQ queues, CPU, memory and disk in Grafana, camera and edge-device status, backup verification for 9 systems, Solr, and freshness of incoming data.</span></li>
       <li><b data-i18n="w6b">Maintenance rounds</b><span data-i18n="w6s">Rounds 2 to 4 of eight planned for the year on a Hyper-V estate of 44 hosts, in a team of two to four: backups first, then OS patches, software updates and hardening.</span></li>
     </ul>
+    </div>
   </section>
 
-  <section id="projects">
-    <h2 data-i18n="proj_h">Projects</h2>
-    <p class="sub" data-i18n="proj_p">Eight projects. Each has a workflow that starts it on a GitHub runner, breaks something on purpose where that makes sense, and fails unless the project recovers. Every badge is live. Under each project I also say what its workflow does not prove.</p>
-    <div class="pgrid">
+  <section id="projects" class="sec wide">
+    <div class="rail"><span class="eyebrow">02</span><h2 data-i18n="proj_h">Projects</h2><p class="sub" data-i18n="proj_p">Eight projects. Each has a workflow that starts it on a GitHub runner, breaks something on purpose where that makes sense, and fails unless the project recovers. Every badge is live. Under each project I also say what its workflow does not prove.</p></div>
+    <div class="body">
+<div class="pgrid">
       <a class="pcard" href="#p01"><span class="n">01</span> <span class="tag" data-i18n="tag_own">Personal project</span>
         <b data-i18n="p1h">CI/CD pipeline to Kubernetes</b><span class="pl" data-i18n="ix1">A broken release that does not take the service down</span>
         <img alt="" loading="lazy" src="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml/badge.svg"></a>
@@ -426,71 +507,83 @@ cd devops-portfolio/05-swarm-stack-deploy
 cp .env.swarm.example .env.swarm     # then change the passwords
 ./deploy.sh deploy
 curl -s localhost:8080/api/health</pre>
+    </div>
   </section>
 
-  <section id="numbers">
-    <h2 data-i18n="nums_h">Numbers, and where each one comes from</h2>
-    <p class="sub" data-i18n="nums_p">Every figure below was printed by a workflow step, not estimated. Each is from one run on a GitHub-hosted runner with a single node, so read them as "this is what happened", not as a benchmark.</p>
-    <table class="nums">
-      <tr><th>88 s</th><td><span data-i18n="n1">From stopping the service until <code>ServiceDown</code> fires. The rule waits one minute on purpose, and the scrape interval is 15 s. The alert clears 30 s after a restart.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml" target="_blank" rel="noopener" data-i18n="wf03">Workflow of project 03</a></small></td></tr>
-      <tr><th>0</th><td><span data-i18n="n2">Failed requests during a rolling update of two replicas, probing once every 0.5 s. One failure fails the job.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></td></tr>
-      <tr><th>30 s</th><td><span data-i18n="n3">From a failing health check until Swarm has rolled the service back by itself. Health interval 5 s, 2 retries.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></td></tr>
-      <tr><th>~70 s</th><td><span data-i18n="n4">A manual rollback of the same service until it converged. Slower than the automatic one, because the rollback stops a task before starting its replacement.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></td></tr>
-      <tr><th>34 s</th><td><span data-i18n="n5">The deploy script noticing that a new image cannot serve, reporting failure and putting the previous image back.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml" target="_blank" rel="noopener" data-i18n="wf07">Workflow of project 07</a></small></td></tr>
-      <tr><th>223 MB</th><td><span data-i18n="n6">Image of the small Flask service. Large for what it does. I have not tried a slimmer base image yet.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml" target="_blank" rel="noopener" data-i18n="wf01">Workflow of project 01</a></small></td></tr>
-      <tr><th>344 MB</th><td><span data-i18n="n7">The archive that carries the whole stack to a host without internet: the app, PostgreSQL and pgAdmin.</span><br><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></td></tr>
-    </table>
+  <section id="numbers" class="sec">
+    <div class="rail"><span class="eyebrow">03</span><h2 data-i18n="nums_h">Numbers, and where each one comes from</h2><p class="sub" data-i18n="nums_p">Every figure below was printed by a workflow step, not estimated. Each is from one run on a GitHub-hosted runner with a single node, so read them as "this is what happened", not as a benchmark.</p></div>
+    <div class="body">
+      <div class="tiles">
+      <div class="tile"><b>88 s</b><p><span data-i18n="n1">From stopping the service until <code>ServiceDown</code> fires. The rule waits one minute on purpose, and the scrape interval is 15 s. The alert clears 30 s after a restart.</span><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/03-monitoring-stack.yml" target="_blank" rel="noopener" data-i18n="wf03">Workflow of project 03</a></small></p></div>
+      <div class="tile"><b>0</b><p><span data-i18n="n2">Failed requests during a rolling update of two replicas, probing once every 0.5 s. One failure fails the job.</span><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></p></div>
+      <div class="tile"><b>30 s</b><p><span data-i18n="n3">From a failing health check until Swarm has rolled the service back by itself. Health interval 5 s, 2 retries.</span><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></p></div>
+      <div class="tile"><b>~70 s</b><p><span data-i18n="n4">A manual rollback of the same service until it converged. Slower than the automatic one, because the rollback stops a task before starting its replacement.</span><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></p></div>
+      <div class="tile"><b>34 s</b><p><span data-i18n="n5">The deploy script noticing that a new image cannot serve, reporting failure and putting the previous image back.</span><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/07-jenkins-pipeline-as-code.yml" target="_blank" rel="noopener" data-i18n="wf07">Workflow of project 07</a></small></p></div>
+      <div class="tile"><b>223 MB</b><p><span data-i18n="n6">Image of the small Flask service. Large for what it does. I have not tried a slimmer base image yet.</span><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/01-cicd-k8s-webapp.yml" target="_blank" rel="noopener" data-i18n="wf01">Workflow of project 01</a></small></p></div>
+      <div class="tile"><b>344 MB</b><p><span data-i18n="n7">The archive that carries the whole stack to a host without internet: the app, PostgreSQL and pgAdmin.</span><small><a href="https://github.com/CaoThanhNhan/devops-portfolio/actions/workflows/05-swarm-stack-deploy.yml" target="_blank" rel="noopener" data-i18n="wf05">Workflow of project 05</a></small></p></div>
+      </div>
+    </div>
   </section>
 
-  <section id="broke">
-    <h2 data-i18n="broke_h">What broke along the way</h2>
-    <p class="sub" data-i18n="broke_p">The checks earned their place by failing first. The full notes are in <a href="https://github.com/CaoThanhNhan/devops-portfolio/blob/main/NOTES.md" target="_blank" rel="noopener">NOTES.md</a>.</p>
-    <ul class="notes">
+  <section id="broke" class="sec">
+    <div class="rail"><span class="eyebrow">04</span><h2 data-i18n="broke_h">What broke along the way</h2><p class="sub" data-i18n="broke_p">The checks earned their place by failing first. The full notes are in <a href="https://github.com/CaoThanhNhan/devops-portfolio/blob/main/NOTES.md" target="_blank" rel="noopener">NOTES.md</a>.</p></div>
+    <div class="body">
+<ul class="notes">
       <li><b data-i18n="b1b">A backup that reported success and could not be restored</b><span data-i18n="b1s">The runner's <code>pg_dump</code> was a newer major version than the PostgreSQL 16 server, and wrote a setting the server rejects. Only the restore test showed it. The scripts now run with client tools of the server's version.</span></li>
       <li><b data-i18n="b2b">An error panel that said "No data" when there were no errors</b><span data-i18n="b2s">I saw it in the first screenshot CI took, not in the dashboard JSON. On an error panel, "No data" reads like broken monitoring. The query now falls back to zero.</span></li>
       <li><b data-i18n="b3b">Shell scripts that worked and still failed review</b><span data-i18n="b3s">The first run of shellcheck found an unused loop variable in the deploy script and a sourced file it could not follow. Both are fixed, and shellcheck is a step in each project's workflow.</span></li>
       <li><b data-i18n="b4b">A page deployment with nothing to deploy</b><span data-i18n="b4s">The first publish of this page failed because the upload and deploy actions were on versions that do not agree on the artifact format. Bumping the upload action fixed it.</span></li>
     </ul>
+    </div>
   </section>
 
-  <section id="gaps">
-    <h2 data-i18n="gaps_h">What is not done yet</h2>
-    <p class="sub" data-i18n="gaps_p">I would rather list this myself than have it found.</p>
-    <ul class="plain">
+  <section id="gaps" class="sec">
+    <div class="rail"><span class="eyebrow">05</span><h2 data-i18n="gaps_h">What is not done yet</h2><p class="sub" data-i18n="gaps_p">I would rather list this myself than have it found.</p></div>
+    <div class="body">
+<ul class="plain">
       <li data-i18n="g1">Nothing here runs in a cloud account. The Terraform code is tested against a mocked provider and has never been applied.</li>
       <li data-i18n="g2">The dashboard screenshots come from a CI runner a few minutes after start, not from a system with real history.</li>
       <li data-i18n="g3">Kubernetes and AWS are personal-project experience. At work I run Docker, Swarm and virtual machines.</li>
       <li data-i18n="g4">The projects share one repository, so the commit history is short and recent.</li>
     </ul>
+    </div>
   </section>
 
-  <section id="skills">
-    <h2 data-i18n="skills_h">Skills, by where I used them</h2>
-    <table>
-      <tr><th data-i18n="s_work">At work</th><td>Ubuntu, Windows Server 2019, Hyper-V, Bash, PowerShell, Docker, Docker Swarm, Portainer, Prometheus, Grafana, node_exporter, windows_exporter, MongoDB, ClickHouse, RabbitMQ, Solr, Nessus<br><small data-i18n="s_work_n">Operations, monitoring, backups, patching</small></td></tr>
-      <tr><th data-i18n="s_dxc">At DXC</th><td>SQL Server, T-SQL, SSIS, Oracle PL/SQL, Tableau, Sisense<br><small data-i18n="s_dxc_n">Query tuning, data migration, reporting</small></td></tr>
-      <tr><th data-i18n="s_lab">In these projects</th><td>GitHub Actions, Kubernetes (kind), kustomize, Terraform, AWS, Alertmanager, Jenkins, Keycloak, PostgreSQL, Python<br><small data-i18n="s_lab_n">Not yet used in a job</small></td></tr>
-    </table>
+  <section id="skills" class="sec">
+    <div class="rail"><span class="eyebrow">06</span><h2 data-i18n="skills_h">Skills, by where I used them</h2></div>
+    <div class="body">
+      <div class="skgrid">
+      <div class="skcol"><h3 data-i18n="s_work">At work</h3><p class="sknote" data-i18n="s_work_n">Operations, monitoring, backups, patching</p><ul class="chips"><li>Ubuntu</li><li>Windows Server 2019</li><li>Hyper-V</li><li>Bash</li><li>PowerShell</li><li>Docker</li><li>Docker Swarm</li><li>Portainer</li><li>Prometheus</li><li>Grafana</li><li>node_exporter</li><li>windows_exporter</li><li>MongoDB</li><li>ClickHouse</li><li>RabbitMQ</li><li>Solr</li><li>Nessus</li></ul></div>
+      <div class="skcol"><h3 data-i18n="s_dxc">At DXC</h3><p class="sknote" data-i18n="s_dxc_n">Query tuning, data migration, reporting</p><ul class="chips"><li>SQL Server</li><li>T-SQL</li><li>SSIS</li><li>Oracle PL/SQL</li><li>Tableau</li><li>Sisense</li></ul></div>
+      <div class="skcol"><h3 data-i18n="s_lab">In these projects</h3><p class="sknote" data-i18n="s_lab_n">Not yet used in a job</p><ul class="chips"><li>GitHub Actions</li><li>Kubernetes (kind)</li><li>kustomize</li><li>Terraform</li><li>AWS</li><li>Alertmanager</li><li>Jenkins</li><li>Keycloak</li><li>PostgreSQL</li><li>Python</li></ul></div>
+      </div>
+    </div>
   </section>
 
-  <section id="background">
-    <h2 data-i18n="bg_h">Background</h2>
-    <table>
-      <tr><th class="when">08/2024 –</th><td><b data-i18n="t0b">DevOps Engineer</b><br><span data-i18n="t0p">Operations and scheduled maintenance of two on-premises command-centre platforms.</span></td></tr>
-      <tr><th class="when">06/2022 – 08/2023</th><td><b data-i18n="t1b">Associate Database Developer, DXC Technology</b><br><span data-i18n="t1p">SQL Server tuning; data migration with T-SQL and SSIS, verified after the move.</span></td></tr>
-      <tr><th class="when">01/2023 – 08/2023</th><td><b data-i18n="t2b">Associate Data Analyst, DXC Technology</b><br><span data-i18n="t2p">Reports and dashboards in Sisense and Tableau.</span></td></tr>
-      <tr><th class="when">2017 – 2021</th><td><b data-i18n="t3b">BSc in Information Systems, University of Science (VNUHCM)</b></td></tr>
-      <tr><th class="when">2022</th><td><b data-i18n="t4b">Google Data Analytics Professional Certificate</b></td></tr>
-    </table>
+  <section id="background" class="sec">
+    <div class="rail"><span class="eyebrow">07</span><h2 data-i18n="bg_h">Background</h2></div>
+    <div class="body">
+      <ol class="timeline">
+        <li><span class="when">08/2024 –</span><div><b data-i18n="t0b">DevOps Engineer</b><span data-i18n="t0p">Operations and scheduled maintenance of two on-premises command-centre platforms.</span></div></li>
+        <li><span class="when">06/2022 – 08/2023</span><div><b data-i18n="t1b">Associate Database Developer, DXC Technology</b><span data-i18n="t1p">SQL Server tuning; data migration with T-SQL and SSIS, verified after the move.</span></div></li>
+        <li><span class="when">01/2023 – 08/2023</span><div><b data-i18n="t2b">Associate Data Analyst, DXC Technology</b><span data-i18n="t2p">Reports and dashboards in Sisense and Tableau.</span></div></li>
+        <li><span class="when">2017 – 2021</span><div><b data-i18n="t3b">BSc in Information Systems, University of Science (VNUHCM)</b></div></li>
+        <li><span class="when">2022</span><div><b data-i18n="t4b">Google Data Analytics Professional Certificate</b></div></li>
+      </ol>
+    </div>
   </section>
 
-  <section id="contact">
-    <h2 data-i18n="contact_h">Contact</h2>
-    <p data-i18n="contact_p">I am looking for a DevOps, SRE or platform role in Ho Chi Minh City, or remote. Email is the fastest way to reach me.</p>
-    <p class="reach">
-      <a href="mailto:caothanhnhan.1107@gmail.com">caothanhnhan.1107@gmail.com</a>
-      <a href="https://github.com/CaoThanhNhan" target="_blank" rel="noopener">github.com/CaoThanhNhan</a>
-    </p>
+  <section id="contact" class="sec">
+    <div class="rail"><span class="eyebrow">08</span><h2 data-i18n="contact_h">Contact</h2></div>
+    <div class="body">
+      <div class="cta">
+        <p data-i18n="contact_p">I am looking for a DevOps, SRE or platform role in Ho Chi Minh City, or remote. Email is the fastest way to reach me.</p>
+        <div class="btns">
+          <a class="btn primary" href="mailto:caothanhnhan.1107@gmail.com">caothanhnhan.1107@gmail.com</a>
+          <a class="btn" href="https://github.com/CaoThanhNhan" target="_blank" rel="noopener">github.com/CaoThanhNhan</a>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -501,6 +594,11 @@ curl -s localhost:8080/api/health</pre>
 
 <script>
 const VI = {
+  cta_proj: "Xem các dự án",
+  cta_mail: "Gửi email",
+  cta_src: "Mã nguồn trên GitHub",
+  ci_h: "Trạng thái CI trực tiếp",
+  ci_p: "Mỗi badge là lần chạy gần nhất của workflow dự án đó trên GitHub Actions.",
   s1n: "2 / 2",
   fl1_0: "Lint, 9 unit test",
   fl1_1: "Build image",
